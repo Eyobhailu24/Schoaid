@@ -1,0 +1,24 @@
+import { sql } from 'drizzle-orm';
+import { db } from '../../db/client.ts';
+export async function closeDueAccounts(){
+ await db.transaction(async tx=>{
+  const {rows}=await tx.execute<{user_id:string}>(sql`SELECT user_id FROM app.account_closure_requests
+   WHERE completed_at IS NULL AND requested_at<now()-interval '30 days' ORDER BY requested_at LIMIT 20 FOR UPDATE SKIP LOCKED`);
+  for(const {user_id:id} of rows){
+   if((await tx.execute(sql`SELECT 1 FROM app.user_roles WHERE user_id=${id} AND role_code='admin'`)).rows.length)continue;
+   if((await tx.execute(sql`SELECT 1 FROM public.subscription WHERE "referenceId"=${id} AND status IN('active','trialing','past_due')`)).rows.length)continue;
+   await tx.execute(sql`DELETE FROM public.session WHERE "userId"=${id}`);
+   await tx.execute(sql`DELETE FROM public.account WHERE "userId"=${id}`);
+   await tx.execute(sql`DELETE FROM app.user_roles WHERE user_id=${id}`);
+   await tx.execute(sql`DELETE FROM app.saved_scholarships WHERE user_id=${id}`);
+   await tx.execute(sql`DELETE FROM app.notification_preferences WHERE user_id=${id}`);
+   await tx.execute(sql`UPDATE app.files SET expires_at=now() WHERE uploaded_by=${id}`);
+   await tx.execute(sql`UPDATE app.review_requests SET notes='' WHERE user_id=${id}`);
+   await tx.execute(sql`DELETE FROM app.review_feedback WHERE request_id IN(SELECT id FROM app.review_requests WHERE user_id=${id})`);
+   await tx.execute(sql`DELETE FROM app.applications WHERE user_id=${id}`);
+   await tx.execute(sql`DELETE FROM app.student_profiles WHERE user_id=${id}`);
+   await tx.execute(sql`UPDATE public."user" SET name='Former student',email=${id+'@closed.invalid'},image=NULL,"emailVerified"=false WHERE id=${id}`);
+   await tx.execute(sql`UPDATE app.account_closure_requests SET completed_at=now() WHERE user_id=${id}`);
+  }
+ });
+}

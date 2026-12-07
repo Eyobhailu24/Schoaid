@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Schoaid",
+    "slug": "e-scholar",
+    "scheme": "escholar",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "ios": {
+      "bundleIdentifier": "app.escholar.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "app.escholar.mobile"
+    },
+    "icon": "./assets/icon.png"
+  }
+}

@@ -1,0 +1,2 @@
+export const lightColors={paper:'#f1f6fd',surface:'#ffffff',white:'#ffffff',ink:'#152840',brand:'#2585f5',muted:'#61758e',line:'#d2e0f2',soft:'#e7f0fc',danger:'#a12929',hero:'#152840',onBrand:'#ffffff'};
+export const darkColors={paper:'#080f1e',surface:'#111e34',white:'#ffffff',ink:'#e4efff',brand:'#57a8ff',muted:'#9aacc5',line:'#28415f',soft:'#17283f',danger:'#ff8f9f',hero:'#102441',onBrand:'#071326'};

@@ -1,0 +1,39 @@
+{
+  "name": "e-scholar-backend",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/index.ts",
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "db:migrate": "node --env-file-if-exists=.env drizzle/migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env drizzle/seed-catalog.ts",
+    "db:seed-services": "node --env-file-if-exists=.env drizzle/seed-services.ts",
+    "worker": "node --env-file-if-exists=.env src/jobs/index.ts",
+    "discovery:scan": "node --env-file-if-exists=.env src/jobs/index.ts --once --discovery",
+    "admin:grant": "node --env-file-if-exists=.env src/modules/access/bootstrap.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0",
+    "@better-auth/drizzle-adapter": "^1.6.0",
+    "@better-auth/expo": "^1.6.0",
+    "@better-auth/stripe": "^1.6.0",
+    "cheerio": "^1.1.2",
+    "@hono/node-server": "^1.19.0",
+    "better-auth": "^1.6.0",
+    "drizzle-orm": "^0.45.0",
+    "hono": "^4.10.0",
+    "jose": "^6.2.0",
+    "pg": "^8.16.0",
+    "stripe": "^22.0.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.15.0",
+    "drizzle-kit": "^0.31.0",
+    "typescript": "^5.9.0"
+  }
+}

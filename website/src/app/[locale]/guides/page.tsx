@@ -1,0 +1,26 @@
+export const dynamic = 'force-dynamic';
+import { Card } from "@/components/ui/card";
+import Link from 'next/link';
+import { ArrowUpRight, BookOpen, LockKeyhole } from 'lucide-react';
+import { PageIntro } from '@/components/page-intro';
+import { requireLocale } from '@/i18n/locale';
+import { portal } from '@/i18n/portal';
+import { serverApi } from '@/lib/api/server';
+
+export default async function Guides({ params }: { params: Promise<{locale:string}> }) {
+  const locale = requireLocale((await params).locale);
+  const p = portal[locale];
+  const guides = await serverApi<{slug:string;title:string;locale:string;level:string}[]>(`/guides?locale=${locale}`);
+  return <main className="shell grid gap-5 py-7"><PageIntro title={p.guides} body={p.guidesCopy}/>
+    <section className="grid gap-3 sm:grid-cols-2">
+      {guides.map((guide)=><Card asChild key={guide.slug}><Link key={guide.slug} href={`/${locale}/guides/${guide.slug}`} className="panel lift flex items-start gap-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-brand">
+          {guide.level==='premium' ? <LockKeyhole size={19} aria-hidden /> : <BookOpen size={19} aria-hidden />}
+        </span>
+        <div><span className="hint">{guide.level==='premium' ? p.locked : p.free}</span><h2 className="font-semibold" lang={guide.locale}>{guide.title}</h2></div>
+        <ArrowUpRight size={17} className="ml-auto text-brand" aria-hidden />
+      </Link></Card>)}
+      {!guides.length && <Card asChild><p className="panel text-muted-foreground">{p.empty}</p></Card>}
+    </section>
+  </main>;
+}

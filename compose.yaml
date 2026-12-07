@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: backend/.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 4000
+      FILE_SCAN_URL: http://scanner:4100/scan
+      FILE_SCAN_INTERNAL_HOST: scanner
+    restart: unless-stopped
+    expose: ["4000"]
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: backend/.env
+    command: ["npm","run","worker"]
+    environment:
+      NODE_ENV: production
+      FILE_SCAN_URL: http://scanner:4100/scan
+      FILE_SCAN_INTERNAL_HOST: scanner
+    restart: unless-stopped
+  website:
+    build:
+      context: .
+      dockerfile: website/Dockerfile
+      args:
+        BACKEND_URL: http://backend:4000
+    ports: ["3000:3000"]
+    depends_on: [backend]
+    restart: unless-stopped
+  scanner:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["node","src/jobs/file-scanner.ts"]
+    env_file: backend/.env
+    environment:
+      SCAN_PORT: 4100
+      CLAMAV_HOST: clamav
+    expose: ["4100"]
+    depends_on: [clamav]
+    restart: unless-stopped
+  clamav:
+    image: clamav/clamav:1.4
+    volumes: ["clamav-data:/var/lib/clamav"]
+    expose: ["3310"]
+    restart: unless-stopped
+volumes:
+  clamav-data:
