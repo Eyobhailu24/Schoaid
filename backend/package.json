@@ -12,6 +12,8 @@
     "worker": "node --env-file-if-exists=.env src/jobs/index.ts",
     "discovery:scan": "node --env-file-if-exists=.env src/jobs/index.ts --once --discovery",
     "admin:grant": "node --env-file-if-exists=.env src/modules/access/bootstrap.ts",
+    "providers:check": "node --env-file-if-exists=.env src/commands/check-integrations.ts",
+    "help:evaluate": "node --env-file-if-exists=.env src/commands/evaluate-help.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

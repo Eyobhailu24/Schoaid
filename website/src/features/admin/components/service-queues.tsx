@@ -1,7 +1,7 @@
 'use client';
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect, FormSelectOption } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs,TabsList,TabsTrigger } from '@/components/ui/tabs';
@@ -80,9 +80,9 @@ function PaymentDecision({item,locale,busy,onDecision}:{item:PaymentClaim;locale
      paidAt:new Date(String(data.get('paidAt'))).toISOString(),evidence:String(data.get('evidence'))}:undefined;
    onDecision({decision,note:String(data.get('note')),evidence});
  }}>
-   <Label className="label">{am?'ውሳኔ':'Decision'}<NativeSelect className="field" value={decision} onChange={event=>setDecision(event.target.value)}>
-    <NativeSelectOption value="request_new_proof">{am?'አዲስ ደረሰኝ ጠይቅ':'Request another receipt'}</NativeSelectOption>
-    <NativeSelectOption value="reject">{am?'ውድቅ አድርግ':'Reject'}</NativeSelectOption><NativeSelectOption value="approve">{am?'አጽድቅ':'Approve'}</NativeSelectOption></NativeSelect></Label>
+   <Label className="label">{am?'ውሳኔ':'Decision'}<FormSelect className="field" value={decision} onValueChange={setDecision}>
+    <FormSelectOption value="request_new_proof">{am?'አዲስ ደረሰኝ ጠይቅ':'Request another receipt'}</FormSelectOption>
+    <FormSelectOption value="reject">{am?'ውድቅ አድርግ':'Reject'}</FormSelectOption><FormSelectOption value="approve">{am?'አጽድቅ':'Approve'}</FormSelectOption></FormSelect></Label>
    {decision==='approve' && <fieldset className="grid gap-3 rounded-xl border border-transparent p-3 sm:grid-cols-2">
     <legend className="font-medium">{am?'የነጋዴ መዝገብ':'Merchant statement'}</legend>
     <Label className="label">{p.reference}<Input name="reference" className="field" required defaultValue={item.submittedRef??''} minLength={5} maxLength={80}/></Label>

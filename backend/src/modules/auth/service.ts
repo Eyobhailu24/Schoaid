@@ -19,6 +19,7 @@ export const auth = betterAuth({
   trustedOrigins: ['escholar://'],
   database: drizzleAdapter(db, { provider: 'pg', schema, transaction: true }),
   emailAndPassword: { enabled: emailPasswordEnabled, minPasswordLength: 10, requireEmailVerification:process.env.NODE_ENV==='production',
+    resetPasswordTokenExpiresIn: 1800, revokeSessionsOnPasswordReset: true,
     sendResetPassword:async({user,url})=>deliverEmail(user.email,'Reset your Schoaid password',url,randomUUID()),
   },
   emailVerification:{
@@ -38,5 +39,8 @@ export const auth = betterAuth({
     ...(process.env.FACEBOOK_CLIENT_ID?.trim() && process.env.FACEBOOK_CLIENT_SECRET?.trim()
       ? { facebook: { clientId: process.env.FACEBOOK_CLIENT_ID.trim(), clientSecret: process.env.FACEBOOK_CLIENT_SECRET.trim() } } : {}),
   },
-  rateLimit: { enabled: true },
+  rateLimit: { enabled: true, customRules: {
+    '/request-password-reset': { window: 60, max: 3 },
+    '/reset-password': { window: 60, max: 10 },
+  } },
 });

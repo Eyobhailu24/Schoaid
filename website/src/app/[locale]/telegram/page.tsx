@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { requireLocale } from '@/i18n/locale';
 import { TelegramForm } from '@/features/account/components/telegram-form';
 

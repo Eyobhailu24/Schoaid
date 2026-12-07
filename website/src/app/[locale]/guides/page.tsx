@@ -1,3 +1,5 @@
+import { publicMetadata } from '@/lib/seo';
+import { siteMessages } from '@/i18n/site';
 export const dynamic = 'force-dynamic';
 import { Card } from "@/components/ui/card";
 import Link from 'next/link';
@@ -23,4 +25,9 @@ export default async function Guides({ params }: { params: Promise<{locale:strin
       {!guides.length && <Card asChild><p className="panel text-muted-foreground">{p.empty}</p></Card>}
     </section>
   </main>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = requireLocale((await params).locale); const t = siteMessages[locale];
+  return publicMetadata(locale, '/guides', t.guides, t.guidesDescription);
 }

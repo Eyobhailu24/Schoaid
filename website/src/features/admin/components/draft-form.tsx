@@ -3,7 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect, FormSelectOption } from "@/components/ui/form-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
@@ -64,9 +64,9 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
           pattern={'pattern' in options ? options.pattern : undefined}
           placeholder={'placeholder' in options ? options.placeholder : undefined} />
       </Label>)}
-      <Label className="label">{m.funding}<NativeSelect name="funding" defaultValue={item?.funding ?? 'unknown'} className="field">
-        {funding.map((value) => <NativeSelectOption key={value} value={value}>{ui[value]}</NativeSelectOption>)}
-      </NativeSelect></Label>
+      <Label className="label">{m.funding}<FormSelect name="funding" defaultValue={item?.funding ?? 'unknown'} className="field">
+        {funding.map((value) => <FormSelectOption key={value} value={value}>{ui[value]}</FormSelectOption>)}
+      </FormSelect></Label>
       <fieldset><legend className="mb-2 text-sm font-medium">{m.degree}</legend><div className="flex flex-wrap gap-3">
         {levels.map((value) => <Label className="flex items-center gap-1.5 text-sm" key={value}>
           <Checkbox name="degree" value={value} defaultChecked={item?.degrees.includes(value)} className="accent-brand" />{ui[value]}
@@ -77,9 +77,9 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
     <details className="rounded-xl border border-transparent p-3"><summary className="cursor-pointer font-semibold">{m.eligibility}</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Label className="label">{locale==='am'?'የዜግነት መስፈርት':'Eligible citizenships'}<Input className="field" name="citizenships" placeholder="ET, KE" defaultValue={item?.eligibilityRules?.citizenships?.join(', ')}/></Label>
-        <Label className="label">{locale==='am'?'የፈተና ዓይነት':'Required English test'}<NativeSelect name="test" className="field" defaultValue={item?.eligibilityRules?.english?.test??''}>
-          <NativeSelectOption value="">—</NativeSelectOption>{['IELTS','TOEFL','DUOLINGO','PTE','CAMBRIDGE'].map(test=><NativeSelectOption value={test} key={test}>{test}</NativeSelectOption>)}
-        </NativeSelect></Label>
+        <Label className="label">{locale==='am'?'የፈተና ዓይነት':'Required English test'}<FormSelect name="test" className="field" defaultValue={item?.eligibilityRules?.english?.test??''}>
+          <FormSelectOption value="">—</FormSelectOption>{['IELTS','TOEFL','DUOLINGO','PTE','CAMBRIDGE'].map(test=><FormSelectOption value={test} key={test}>{test}</FormSelectOption>)}
+        </FormSelect></Label>
         <Label className="label">{locale==='am'?'ዝቅተኛ ውጤት':'Minimum score'}<Input name="minimum" className="field" type="number" min={0} max={250} step={0.1} defaultValue={item?.eligibilityRules?.english?.score}/></Label>
         <fieldset><legend className="font-medium">{locale==='am'?'የተጠናቀቀ ዲግሪ':'Prior education'}</legend>
           {(['secondary',...levels] as const).map(value=><Label className="flex items-center gap-2 text-sm" key={value}><Checkbox name="required-education" value={value}

@@ -1,7 +1,7 @@
 'use client';
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect, FormSelectOption } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from 'react';
@@ -32,13 +32,14 @@ export function ProfileForm({locale,profile,telegram,options}:{locale:Locale;pro
    } catch(e) {setFailed(true);setNotice(e instanceof Error?e.message:p.unavailable);}finally{setBusy(false);}
  }}>
    <div className="grid gap-3 sm:grid-cols-2">
-     <Label className="label">{p.residence}<NativeSelect className="field" name="residence" defaultValue={profile.residence??''}>
-       <NativeSelectOption value="">—</NativeSelectOption>{countries.map(({code,name})=><NativeSelectOption value={code} key={code}>{name}</NativeSelectOption>)}</NativeSelect></Label>
+     <Label className="label">{p.residence}<FormSelect className="field" name="residence" defaultValue={profile.residence??''}>
+       <FormSelectOption value="">—</FormSelectOption>{countries.map(({code,name})=><FormSelectOption value={code} key={code}>{name}</FormSelectOption>)}</FormSelect></Label>
      <Label className="label">{p.citizenship}<Input className="field" name="citizenships" placeholder="ET, KE" defaultValue={profile.citizenships.join(', ')}/></Label>
-     <Label className="label">{p.education}<NativeSelect className="field" name="education" defaultValue={profile.education??''}>
-       <NativeSelectOption value="">—</NativeSelectOption>{degrees.map(value=><NativeSelectOption key={value} value={value}>{value==='secondary'?(locale==='am'?'ሁለተኛ ደረጃ':'Secondary school'):m[value]}</NativeSelectOption>)}</NativeSelect></Label>
-     <Label className="label">{locale==='am'?'የሰዓት ክልል':'Time zone'}<Input className="field" name="timeZone" list="timezones" required defaultValue={profile.timeZone}/></Label>
-     <datalist id="timezones">{timeZones.map(zone=><NativeSelectOption value={zone} key={zone}/>)}</datalist>
+     <Label className="label">{p.education}<FormSelect className="field" name="education" defaultValue={profile.education??''}>
+       <FormSelectOption value="">—</FormSelectOption>{degrees.map(value=><FormSelectOption key={value} value={value}>{value==='secondary'?(locale==='am'?'ሁለተኛ ደረጃ':'Secondary school'):m[value]}</FormSelectOption>)}</FormSelect></Label>
+     <Label className="label">{locale==='am'?'የሰዓት ክልል':'Time zone'}<FormSelect name="timeZone" required defaultValue={profile.timeZone}>
+       {[...new Set([profile.timeZone,...timeZones])].map(zone=><FormSelectOption value={zone} key={zone}>{zone}</FormSelectOption>)}
+     </FormSelect></Label>
    </div>
    <fieldset className="grid gap-2"><legend className="font-semibold">{p.targets}</legend><div className="flex flex-wrap gap-4">
      {degrees.slice(1).filter(value=>value!=='secondary').map(value=><Label className="flex items-center gap-1.5" key={value}><Checkbox className="accent-brand" name="targets" value={value} defaultChecked={profile.targets.includes(value)}/>{m[value]}</Label>)}
@@ -46,8 +47,8 @@ export function ProfileForm({locale,profile,telegram,options}:{locale:Locale;pro
    <Label className="label">{p.fields}<Input className="field" name="fields" placeholder={locale==='am'?'ምሳሌ፦ ምህንድስና፣ ሳይንስ':'Engineering, science'} defaultValue={profile.fields.join(', ')}/></Label>
    <fieldset className="grid gap-2"><legend className="font-semibold">{p.tests}</legend>
      {tests.map((test,index)=><div key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-       <NativeSelect aria-label={p.tests} className="field" value={test.code} onChange={event=>setTests(tests.map((item,i)=>i===index?{...item,code:event.target.value}:item))}>
-        {exams.map(code=><NativeSelectOption value={code} key={code}>{code}</NativeSelectOption>)}</NativeSelect>
+       <FormSelect aria-label={p.tests} className="field" value={test.code} onValueChange={value=>setTests(tests.map((item,i)=>i===index?{...item,code:value}:item))}>
+        {exams.map(code=><FormSelectOption value={code} key={code}>{code}</FormSelectOption>)}</FormSelect>
        <Input aria-label={locale==='am'?'ውጤት':'Score'} className="field" type="number" min={0} max={250} step={0.1} required value={test.score} onChange={event=>setTests(tests.map((item,i)=>i===index?{...item,score:Number(event.target.value)}:item))}/>
        <Input aria-label={locale==='am'?'ቀን':'Test date'} className="field" type="date" value={test.takenOn??''} onChange={event=>setTests(tests.map((item,i)=>i===index?{...item,takenOn:event.target.value||null}:item))}/>
        <Button variant="ghost" type="button" onClick={()=>setTests(tests.filter((_,i)=>i!==index))}>{locale==='am'?'አስወግድ':'Remove'}</Button>

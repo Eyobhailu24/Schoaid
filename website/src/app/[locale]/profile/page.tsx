@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { AccountSettings } from '@/features/account/components/account-settings';
 import { PageIntro } from '@/components/page-intro';
 import { ProfileForm,type StudyProfile } from '@/features/account/components/profile-form';

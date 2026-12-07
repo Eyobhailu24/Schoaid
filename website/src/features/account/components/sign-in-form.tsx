@@ -5,14 +5,14 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useState } from 'react';
 import Link from 'next/link';
-import { Send } from 'lucide-react';
-import { Logo } from '@/components/logo';
+import { Send, LogIn, UserRoundPlus } from 'lucide-react';
 import { portal } from '@/i18n/portal';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { authClient } from '@/lib/api/auth';
 import { messages, type Locale } from '@/i18n/messages';
+import { siteMessages } from '@/i18n/site';
 
 export function SignInForm({ locale, next, google, facebook, telegram, emailPassword }: { locale: Locale; next: string; google: boolean; facebook:boolean; telegram:boolean; emailPassword: boolean }) {
   const m = messages[locale];
@@ -45,9 +45,10 @@ export function SignInForm({ locale, next, google, facebook, telegram, emailPass
     }
   }
 
-  return <Card asChild><section className="panel enter mx-auto w-full max-w-md p-7 sm:p-9"><div className="mb-6"><Logo/></div>
-    <h1 className="text-3xl font-bold tracking-tight">{create ? m.signUp : m.signIn}</h1>
-    {emailPassword && <form className="mt-5 grid gap-4" onSubmit={submit}>
+  return <Card className="enter mx-auto w-full max-w-md gap-5 p-7 sm:p-9">
+    <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-primary">{create ? <UserRoundPlus/> : <LogIn/>}</span>
+    <h1 className="text-2xl font-semibold tracking-tight">{create ? m.signUp : m.signIn}</h1>
+    {emailPassword && <form className="grid gap-4" onSubmit={submit}>
       {create && <Label className="label">{m.name}<Input name="name" required maxLength={100} className="field" autoComplete="name" /></Label>}
       <Label className="label">{m.email}<Input name="email" type="email" required className="field" autoComplete="email" /></Label>
       <div>
@@ -56,8 +57,9 @@ export function SignInForm({ locale, next, google, facebook, telegram, emailPass
         {create && <p className="hint mt-1" id="password-hint">{m.allowPassword}</p>}
       </div>
       <Button disabled={busy} type="submit">{busy ? m.loading : create ? m.signUp : m.signIn}</Button>
+      {!create && <Link href={`/${locale}/forgot-password`} className="rounded-lg py-2 text-center text-sm text-primary underline underline-offset-4">{siteMessages[locale].forgot}</Link>}
     </form>}
-    <div className="mt-5 grid gap-2">
+    <div className="grid gap-2">
       {([{ provider:'google', label:p.google, enabled:google, symbol:'G' },
         { provider:'facebook', label:p.facebook, enabled:facebook, symbol:'f' }] as const).map(({provider,label,enabled,symbol}) =>
         <Button variant="outline" key={provider} disabled={!enabled || busy} onClick={async () => {
@@ -70,10 +72,10 @@ export function SignInForm({ locale, next, google, facebook, telegram, emailPass
         : <Button variant="outline" disabled><Send size={16}/>{p.telegram}<span className="hint">{p.unavailable}</span></Button>}
     </div>
     {(!google && !facebook && !telegram && !emailPassword) && <p role="alert" className="mt-3 text-sm text-destructive">{m.signInUnavailable}</p>}
-    <Button asChild variant="ghost" className="mt-3 w-full"><Link href={`/${locale}/verify-email`}>{locale==='am'?'በኢሜይል ኮድ ይግቡ':'Continue with an email code'}</Link></Button>
+    <Button asChild variant="ghost" className="w-full"><Link href={`/${locale}/verify-email`}>{locale==='am'?'በኢሜይል ኮድ ይግቡ':'Continue with an email code'}</Link></Button>
     {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-    {emailPassword && <Button variant="ghost" className="mt-3 w-full" onClick={() => { setCreate(!create); setError(''); }}>
+    {emailPassword && <Button variant="ghost" className="w-full" onClick={() => { setCreate(!create); setError(''); }}>
       {create ? m.signIn : m.signUp}
     </Button>}
-  </section></Card>;
+  </Card>;
 }

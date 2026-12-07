@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { cache } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -7,17 +8,27 @@ import { requireLocale } from '@/i18n/locale';
 import { portal } from '@/i18n/portal';
 import { ApiError } from '@/lib/api/client';
 import { serverApi } from '@/lib/api/server';
+import { publicMetadata } from '@/lib/seo';
+import { siteMessages } from '@/i18n/site';
+import type { Locale } from '@/i18n/messages';
 
 type Guide = { title:string;locale:string;locked:boolean;sources:string[];steps:{key:string;title:string;instructions:string;field:string|null;example:string|null;url:string|null}[] };
+const getGuide = cache(async (slug: string, locale: Locale) => serverApi<Guide>(`/guides/${encodeURIComponent(slug)}?locale=${locale}`,true).catch((error: unknown) => {
+  if (error instanceof ApiError && error.status === 404) notFound();
+  throw error;
+}));
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const route = await params; const locale = requireLocale(route.locale);
+  const guide = await getGuide(route.slug, locale);
+  return publicMetadata(locale, `/guides/${encodeURIComponent(route.slug)}`, guide.title, siteMessages[locale].guidesDescription);
+}
 
 export default async function GuidePage({ params }: { params: Promise<{locale:string;slug:string}> }) {
   const route = await params;
   const locale = requireLocale(route.locale);
   const p = portal[locale];
-  const guide = await serverApi<Guide>(`/guides/${encodeURIComponent(route.slug)}?locale=${locale}`,true).catch((error)=>{
-    if (error instanceof ApiError && error.status===404) notFound();
-    throw error;
-  });
+  const guide = await getGuide(route.slug, locale);
   return <main className="shell grid gap-5 py-7"><PageIntro title={guide.title}/>
     {guide.locked ? <Card asChild><section className="panel">
       <h2 className="text-xl font-semibold">{p.locked}</h2><p className="mt-2 text-muted-foreground">{p.premiumCopy}</p>

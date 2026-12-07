@@ -6,8 +6,8 @@ import { twMerge } from 'tailwind-merge';
 const variants = cva(
   'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-[background,color,box-shadow,transform] disabled:pointer-events-none disabled:opacity-50',
   { variants: { variant: {
-    primary: 'bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_#2585f580] hover:bg-primary/90',
-    outline: 'border border-transparent bg-card text-foreground shadow-xs hover:bg-accent',
+    primary: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover',
+    outline: 'border border-transparent bg-card text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground',
     ghost: 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
   } }, defaultVariants: { variant: 'primary' } },
 );

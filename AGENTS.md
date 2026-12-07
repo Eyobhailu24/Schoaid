@@ -86,8 +86,10 @@ mobile/
 
 ## Interface implementation
 
-- Build website controls with the shadcn/ui components in `website/src/components/ui/`. Use Input, Textarea, NativeSelect or Select, Checkbox, Label, Button, Card, Tabs, Sheet, and Tooltip as appropriate. Keep raw control markup inside the UI primitives. Preserve semantic headings, links, navigation, and form elements.
+- Build website controls with the shadcn/ui components in `website/src/components/ui/`. Use Input, Textarea, FormSelect or Select, Checkbox, Label, Button, Card, Tabs, Sheet, and Tooltip as appropriate. Keep raw control markup inside the UI primitives. Preserve semantic headings, links, navigation, and form elements.
 - Use the shared semantic CSS variables for every surface, foreground, control, and state. Support both light mode and blue-black dark mode. Cards have transparent borders and a distinct, mostly opaque surface with a subtle shadow.
+- Strict UI consistency: every website control must use the themed shadcn/ui primitives in `components/ui/`. Dropdown triggers, portaled menus, items, hover, keyboard highlight, selected, checked, disabled, invalid, and focus states must use Schoaid's semantic tokens in both themes. Use sky-blue `accent`/`accent-foreground` for interactive highlights, `primary` for actions and focus, and `popover`/`popover-foreground` for menus. Do not introduce stock grey, system `Canvas` colors, unrelated hard-coded colors, or page-specific overrides that break these states. Preserve semantic destructive states.
+- Use Radix-based shadcn Select or the form-aware `FormSelect` wrapper for website dropdowns, including public filters and admin forms. Native select and datalist popup colors are controlled by the operating system and must not be used for themed dropdowns. Preserve form names, empty values, required validation, reset behavior, labels, keyboard navigation, and disabled options when changing controls. Apply theme fixes to the shared primitive so all consumers stay consistent.
 - Use full-width responsive page layouts. Keep readable copy widths within sections. Avoid a fixed, centered application canvas.
 - Keep motion lightweight using CSS transforms and opacity. Respect reduced motion. Use the existing theme provider and persist the chosen theme.
 

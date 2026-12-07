@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { workspaceMessages } from '@/i18n/workspace';
 import { requireLocale } from '@/i18n/locale';
 import { EmailAccess } from '@/features/account/components/email-access';

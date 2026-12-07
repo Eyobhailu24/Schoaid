@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { NativeSelect,NativeSelectOption } from '@/components/ui/native-select';
+import { FormSelect,FormSelectOption } from '@/components/ui/form-select';
 import { api } from '@/lib/api/client';
 import { price } from '@/features/billing/types';
 import type { Locale } from '@/i18n/messages';
@@ -49,7 +49,7 @@ export function BillingSettings({locale,plans,refunds}:{locale:Locale;plans:bool
      <Label className="label">{workspaceMessages[locale].code}<Input name="code" pattern="[a-z][a-z0-9_-]+" required defaultValue={selected?.code}/></Label>
      <Label className="label">{workspaceMessages[locale].countryCode}<Input name="market" pattern="[A-Z]{2}" placeholder="ET" defaultValue={selected?.market??''}/></Label>
      <Label className="label">{workspaceMessages[locale].currency}<Input name="currency" pattern="[A-Z]{3}" placeholder="USD" required defaultValue={selected?.currency}/></Label>
-     <Label className="label">{workspaceMessages[locale].provider}<NativeSelect name="provider" defaultValue={selected?.provider??'stripe'}><NativeSelectOption value="stripe">Stripe</NativeSelectOption><NativeSelectOption value="telebirr">Telebirr</NativeSelectOption></NativeSelect></Label>
+     <Label className="label">{workspaceMessages[locale].provider}<FormSelect name="provider" defaultValue={selected?.provider??'stripe'}><FormSelectOption value="stripe">Stripe</FormSelectOption><FormSelectOption value="telebirr">Telebirr</FormSelectOption></FormSelect></Label>
      <Label className="label">{workspaceMessages[locale].amountInMinorUnits}<Input name="amount" type="number" min={1} required defaultValue={selected?.amount}/></Label>
      <Label className="label">{workspaceMessages[locale].months}<Input name="months" type="number" min={1} max={24} required defaultValue={selected?.months??1}/></Label>
      <Label className="label">Stripe price ID<Input name="providerRef" placeholder="price_…" defaultValue={selected?.providerRef??''}/></Label>
@@ -65,9 +65,9 @@ export function BillingSettings({locale,plans,refunds}:{locale:Locale;plans:bool
      event.preventDefault();const data=new FormData(event.currentTarget);void send('/admin/billing/adjustments',{
       orderId:data.get('orderId'),kind:data.get('kind'),reference:data.get('reference'),note:data.get('note'),confirmed:data.has('confirmed')});
     }}>
-     <Label className="label">{workspaceMessages[locale].payment}<NativeSelect name="orderId" required><NativeSelectOption value="">—</NativeSelectOption>
-      {operations.data.orders.map(order=><NativeSelectOption key={order.id} value={order.id}>{order.ref} · {price(Number(order.amount),order.currency,locale)}</NativeSelectOption>)}</NativeSelect></Label>
-     <Label className="label">{workspaceMessages[locale].type}<NativeSelect name="kind"><NativeSelectOption value="refund">{workspaceMessages[locale].refund}</NativeSelectOption><NativeSelectOption value="reversal">{workspaceMessages[locale].reversal}</NativeSelectOption></NativeSelect></Label>
+     <Label className="label">{workspaceMessages[locale].payment}<FormSelect name="orderId" required><FormSelectOption value="">—</FormSelectOption>
+      {operations.data.orders.map(order=><FormSelectOption key={order.id} value={order.id}>{order.ref} · {price(Number(order.amount),order.currency,locale)}</FormSelectOption>)}</FormSelect></Label>
+     <Label className="label">{workspaceMessages[locale].type}<FormSelect name="kind"><FormSelectOption value="refund">{workspaceMessages[locale].refund}</FormSelectOption><FormSelectOption value="reversal">{workspaceMessages[locale].reversal}</FormSelectOption></FormSelect></Label>
      <Label className="label">{workspaceMessages[locale].merchantReference}<Input name="reference" required minLength={5} maxLength={160}/></Label>
      <Label className="label">{workspaceMessages[locale].notes}<Textarea name="note" required minLength={8} maxLength={800}/></Label>
      <Label className="flex items-center gap-2"><Checkbox name="confirmed" required/>{workspaceMessages[locale].confirmedInMerchantRecords}</Label>

@@ -1,0 +1,18 @@
+export const starterHelp = [
+  ['start-checklist','How do I start a checklist?','Open a scholarship and select Start application. Your checklist appears under Applications. Select each task as you finish it.','checklist start application progress tasks',
+    'የተግባር ዝርዝር እንዴት ልጀምር?','ስኮላርሺፑን ይክፈቱና ማመልከቻ ጀምር የሚለውን ይምረጡ። ዝርዝርዎን በማመልከቻዎች ውስጥ ያገኛሉ።','የተግባር ዝርዝር ማመልከቻ'],
+  ['save-scholarship','Where are my saved scholarships?','Sign in, open a scholarship, and select Save. Open Saved from your dashboard to find it again.','saved save bookmarks scholarship dashboard',
+    'ያስቀመጥኳቸውን ስኮላርሺፖች የት አገኛለሁ?','ይግቡ፣ ስኮላርሺፑን ይክፈቱና ያስቀምጡ። ከዳሽቦርድዎ የተቀመጡ የሚለውን ይክፈቱ።','ስኮላርሺፕ አስቀምጥ ዳሽቦርድ'],
+  ['official-application','Where do I submit my application?','Use Official application on the scholarship page to open the provider’s portal. Submit your application there and save the confirmation.','submit application official provider apply',
+    'ማመልከቻዬን የት አስገባለሁ?','የስኮላርሺፑን ገጽ ከፍተው ኦፊሴላዊ ማመልከቻ የሚለውን ይምረጡ። ማመልከቻዎን በአቅራቢው ገጽ ያስገቡ።','ኦፊሴላዊ ማመልከቻ አስገባ'],
+  ['telebirr-receipt','How do I submit a Telebirr receipt?','Open Billing, choose Submit Telebirr proof, and send the displayed amount to the listed recipient. Add the transaction reference or a clear receipt. Check Billing for the decision.','telebirr receipt payment transaction reference proof screenshot billing',
+    'የቴሌብር ደረሰኝ እንዴት አስገባለሁ?','ክፍያ የሚለውን ይክፈቱ። የቴሌብር ደረሰኝ ማስገቢያውን ይምረጡና የግብይት ቁጥርዎን ወይም ግልጽ ደረሰኝ ያስገቡ።','ቴሌብር ደረሰኝ ግብይት ክፍያ'],
+  ['premium-reviews','How do I request feedback?','With active Premium access, open Document & essay reviews from the dashboard. Choose the review type, upload the document, and say what you want checked. Return to the same page for the feedback.','premium essay document review feedback upload template',
+    'አስተያየት እንዴት እጠይቃለሁ?','ንቁ ፕሪሚየም መዳረሻ ካለዎት ከዳሽቦርድዎ የሰነድና የድርሰት ግምገማ ይክፈቱ። ዓይነቱን ይምረጡ፣ ፋይሉን ይጫኑ፣ የሚፈልጉትን ያስረዱ።','ፕሪሚየም ሰነድ ድርሰት ግምገማ'],
+  ['reset-password','How do I reset my password?','On Sign in, choose Forgot your password. Enter your account email and use the link sent to you to set a new password. Links expire after 30 minutes and can be used once. If you use a social provider, you can also continue with that provider or an email code.','forgot reset password recover account email link',
+    'የይለፍ ቃሌን እንዴት ልቀይር?','በመግቢያ ገጽ የይለፍ ቃልዎን ረሱ የሚለውን ይምረጡ። ኢሜይልዎን ያስገቡ፤ በተላከው አገናኝ አዲስ የይለፍ ቃል ያዘጋጁ። አገናኙ በ30 ደቂቃ ያልቃል፣ አንድ ጊዜ ብቻ ይሠራል። በማኅበራዊ መለያ ወይም በኢሜይል ኮድም መግባት ይችላሉ።','የይለፍ ቃል ረሳሁ መቀየር መለያ ኢሜይል'],
+  ['contact-support','How do I contact support?','Open Contact & support in the footer. The page links to Help, your profile, Billing, and the operator’s support contact when published. For payment questions include your order reference. Never send passwords, one-time codes, or full card details.','contact support help email customer service assistance',
+    'ድጋፍን እንዴት ላነጋግር?','በግርጌ ግንኙነት እና ድጋፍ የሚለውን ይክፈቱ። ገጹ ወደ እርዳታ፣ መገለጫ፣ ክፍያ እና ሲታተም ወደ ድጋፍ አድራሻ ያገናኛል። ለክፍያ ጥያቄ የትዕዛዝ ቁጥርዎን ይጥቀሱ። የይለፍ ቃል፣ ኮድ ወይም ሙሉ የካርድ መረጃ አይላኩ።','ድጋፍ ግንኙነት አነጋግር ኢሜይል እርዳታ'],
+  ['billing-refunds','Where can I read the refund policy?','Open Payments & refunds in the footer for the current policy. If it is marked as a draft, the eligibility policy has not been approved yet. Contact Support with your order reference about a charge. A screenshot cannot confirm settlement by itself.','refund refunds charge cancellation cancel subscription billing policy',
+    'የተመላሽ ፖሊሲን የት ላንብብ?','በግርጌ ክፍያ እና ተመላሽ የሚለውን ይክፈቱ። ረቂቅ ከተባለ ፖሊሲው ገና አልጸደቀም። ስለ ክፍያ የትዕዛዝ ቁጥርዎን ይዘው ድጋፍን ያነጋግሩ። የደረሰኝ ምስል ብቻ ክፍያን አያረጋግጥም።','ተመላሽ ፖሊሲ መሰረዝ ምዝገባ ክፍያ'],
+] as const;

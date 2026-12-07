@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { Card } from "@/components/ui/card";
 import Link from 'next/link';
 import { ArrowUpRight, Bookmark, CircleHelp, ClipboardList, FileText, GraduationCap, UserRound, WalletCards } from 'lucide-react';

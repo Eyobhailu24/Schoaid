@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect, FormSelectOption } from "@/components/ui/form-select";
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, BookOpen, Compass, ListChecks, Search, GraduationCap, Globe2, BookOpenCheck, Send } from 'lucide-react';
@@ -12,6 +12,14 @@ import { requireLocale } from '@/i18n/locale';
 import { portal } from '@/i18n/portal';
 import { serverApi } from '@/lib/api/server';
 import type { CatalogPage } from '@/lib/api/types';
+import { publicMetadata } from '@/lib/seo';
+import { siteMessages } from '@/i18n/site';
+
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [route, query] = await Promise.all([params, searchParams]);
+  const locale = requireLocale(route.locale); const t = siteMessages[locale];
+  return publicMetadata(locale, '', t.homeTitle, t.homeDescription, !Object.keys(query).length);
+}
 
 const filterValues = {
   degree: ['bachelor', 'master', 'doctorate'],
@@ -46,7 +54,7 @@ export default async function Home({ params, searchParams }: {
   return <main>
     <section className="home-hero">
       <div className="hero-arch" aria-hidden="true"/>
-      <div className="hero-campus"><Image src="/quad-hero.webp" alt="" fill priority sizes="100vw" className="object-cover object-[center_58%]"/></div>
+      <div className="hero-campus"><Image src="/quad-hero-hd.webp" alt="" fill preload quality={90} sizes="100vw" className="object-cover object-[center_58%]"/></div>
       <div className="hero-content">
         <div className="hero-orbit" aria-hidden="true">
           {[GraduationCap,Globe2,BookOpenCheck,Send].map((Icon,index)=><span key={index} className="orbit-item"><Icon size={23} strokeWidth={1.6}/></span>)}
@@ -76,10 +84,10 @@ export default async function Home({ params, searchParams }: {
         {Object.entries(filterValues).map(([key, options]) => (
           <Label className="label" key={key}>
             <span>{key === 'country' ? m.destination : key === 'funding' ? m.funding : key === 'status' ? m.filters : m.allLevels}</span>
-            <NativeSelect name={key} className="field" defaultValue={queryString.get(key) ?? ''}>
-              <NativeSelectOption value="">{key === 'country' ? m.allCountries : key === 'funding' ? m.allFunding : key === 'status' ? m.allStatuses : m.allLevels}</NativeSelectOption>
-              {options.map((value) => <NativeSelectOption key={value} value={value}>{key === 'country' ? countryLabel(value, locale) : m[value as keyof Omit<typeof m, 'tasks'>]}</NativeSelectOption>)}
-            </NativeSelect>
+            <FormSelect name={key} className="field" defaultValue={queryString.get(key) ?? ''}>
+              <FormSelectOption value="">{key === 'country' ? m.allCountries : key === 'funding' ? m.allFunding : key === 'status' ? m.allStatuses : m.allLevels}</FormSelectOption>
+              {options.map((value) => <FormSelectOption key={value} value={value}>{key === 'country' ? countryLabel(value, locale) : m[value as keyof Omit<typeof m, 'tasks'>]}</FormSelectOption>)}
+            </FormSelect>
           </Label>
         ))}
         <Button type="submit" className="self-end min-h-11"><Search size={16} aria-hidden />{m.search}</Button>

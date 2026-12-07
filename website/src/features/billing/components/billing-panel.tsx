@@ -1,6 +1,6 @@
 'use client';
 
-import { NativeSelect,NativeSelectOption } from '@/components/ui/native-select';
+import { FormSelect,FormSelectOption } from '@/components/ui/form-select';
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -53,10 +53,10 @@ export function BillingPanel({ locale, plans, initial, returning }: { locale:Loc
   function openProof(order:PaymentOrder) { setManual({id:order.id,ref:order.ref,amount:Number(order.amount)}); }
   return <div className="grid gap-4">
     {!!plans.regional?.length&&<Card className="max-w-xl p-5"><Label className="label">{locale==='am'?'የክፍያ ምርጫ':'Region and currency'}
-      <NativeSelect value={priceCode} onChange={e=>{setPriceCode(e.target.value);keys.current={};}}>
-       <NativeSelectOption value="">{locale==='am'?'መደበኛ ዋጋ':'Default price'}</NativeSelectOption>
-       {plans.regional.map(row=><NativeSelectOption value={row.code} key={row.code}>{row.market??'International'} · {price(Number(row.amount),row.currency,locale)} / {term(row.months)}</NativeSelectOption>)}
-      </NativeSelect></Label>
+      <FormSelect value={priceCode} onValueChange={value=>{setPriceCode(value);keys.current={};}}>
+       <FormSelectOption value="">{locale==='am'?'መደበኛ ዋጋ':'Default price'}</FormSelectOption>
+       {plans.regional.map(row=><FormSelectOption value={row.code} key={row.code}>{row.market??'International'} · {price(Number(row.amount),row.currency,locale)} / {term(row.months)}</FormSelectOption>)}
+      </FormSelect></Label>
       {regional&&<p className="hint">{regional.provider==='stripe'?p.card:p.direct}</p>}
     </Card>}
     {returning && <Card asChild><div className="panel flex items-center justify-between gap-3"><p className="break-all font-medium">{p.order} {returning}</p>

@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const databaseUrl = z.string().min(1, 'Set DATABASE_URL in backend/.env').parse(process.env.DATABASE_URL);
 
 export function serverEnv() {
+  if (process.env.DISCOVERY_INTERVAL_DAYS?.trim() && !['7', '14'].includes(process.env.DISCOVERY_INTERVAL_DAYS.trim())) {
+    throw new Error('DISCOVERY_INTERVAL_DAYS must be 7 or 14.');
+  }
   if (process.env.AWS_MODE?.trim() && !['true','false'].includes(process.env.AWS_MODE.trim())) {
     throw new Error('AWS_MODE must be true or false.');
   }

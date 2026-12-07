@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { Checklists } from '@/features/applications/components/checklists';
 import { messages } from '@/i18n/messages';
 import { requireLocale } from '@/i18n/locale';

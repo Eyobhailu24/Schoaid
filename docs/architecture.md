@@ -229,6 +229,12 @@ The web can expose Telebirr and Stripe checkout. Before offering purchases for d
 
 ## Operational configuration
 
+Website launch preparation includes a localized footer and support pages, password recovery with 30-minute single-use tokens and session revocation, localized canonical and sharing metadata, published-catalog and guide sitemap entries, robots rules, and noindex private routes. Policy pages remain marked as drafts until the operator confirms their business details, policy copy, and refund choice. See [integration setup](integrations.md) and [source review](source-review.md).
+
+Admin → Integrations uses the non-delegable role-management permission to show required setting names, configuration problems, and callback URLs without exposing credentials. `npm run providers:check` performs the same configuration inspection. `npm run help:evaluate` checks bilingual retrieval and fallback; `-- --generate` opts into calls to the configured model. The help chat is loaded only when opened. Provider-verified status still requires real provider accounts.
+
+The Next.js auth forwarder resolves `BACKEND_URL` at runtime and preserves Better Auth's redirects and cookies. Public API reads retain explicit caching; private requests and authentication responses use no-store.
+
 The implementation includes catalog change proposals and archived cycles, per-application requirement snapshots, pinned guide checklists, application notes and statuses, revision-aware guide/help editing, indexed help passages, discovered-field comparisons, per-source retries, regional checkout prices, configurable review allowances, payment adjustment records, reconciliation, and delayed account closure.
 
 The initial review allowance is two documents and two essays per access period. Admin can change it in Billing management. This is an editable starter value. A Telebirr prepaid purchase starts a new allowance period when its access window begins. Stripe allowance counting follows the current subscription period.

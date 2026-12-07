@@ -1,7 +1,7 @@
 'use client';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { NativeSelect,NativeSelectOption } from '@/components/ui/native-select';
+import { FormSelect,FormSelectOption } from '@/components/ui/form-select';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
@@ -61,9 +61,9 @@ export function Checklists({ userId, initial, locale }: { userId: string; initia
           event.preventDefault();const data=new FormData(event.currentTarget);
           details.mutate({id:application.id,notes:String(data.get('notes')),status:String(data.get('status'))});
         }}>
-          <Label className="label">{locale==='am'?'ሁኔታ':'Status'}<NativeSelect name="status" defaultValue={application.status}>
-            {['planning','in_progress','submitted','accepted','declined','withdrawn'].map(value=><NativeSelectOption key={value} value={value}>{value.replaceAll('_',' ')}</NativeSelectOption>)}
-          </NativeSelect></Label>
+          <Label className="label">{locale==='am'?'ሁኔታ':'Status'}<FormSelect name="status" defaultValue={application.status}>
+            {['planning','in_progress','submitted','accepted','declined','withdrawn'].map(value=><FormSelectOption key={value} value={value}>{value.replaceAll('_',' ')}</FormSelectOption>)}
+          </FormSelect></Label>
           <Label className="label">{locale==='am'?'ማስታወሻ':'Notes'}<Textarea name="notes" maxLength={5000} rows={3} defaultValue={application.notes}/></Label>
           <Button className="w-fit" disabled={details.isPending}>{locale==='am'?'አስቀምጥ':'Save'}</Button>
           {details.isError&&details.variables?.id===application.id&&<p role="alert" className="text-destructive">{details.error.message}</p>}

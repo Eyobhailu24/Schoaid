@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { NativeSelect,NativeSelectOption } from '@/components/ui/native-select';
+import { FormSelect,FormSelectOption } from '@/components/ui/form-select';
 import { Tabs,TabsList,TabsTrigger } from '@/components/ui/tabs';
 import { api } from '@/lib/api/client';
 import type { Locale } from '@/i18n/messages';
@@ -56,11 +56,11 @@ export function ContentEditor({locale,canPublish}:{locale:Locale;canPublish:bool
    }}>
     <div className="grid gap-3 sm:grid-cols-2">
      <Label className="label">{a.slug}<Input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={loaded.slug}/></Label>
-     <Label className="label">{workspaceMessages[locale].language}<NativeSelect name="locale" defaultValue={loaded.locale??locale}><NativeSelectOption value="en">English</NativeSelectOption><NativeSelectOption value="am">አማርኛ</NativeSelectOption></NativeSelect></Label>
+     <Label className="label">{workspaceMessages[locale].language}<FormSelect name="locale" defaultValue={loaded.locale??locale}><FormSelectOption value="en">English</FormSelectOption><FormSelectOption value="am">አማርኛ</FormSelectOption></FormSelect></Label>
     </div>
     <Label className="label">{a.title}<Input name="title" required minLength={3} maxLength={150} defaultValue={loaded.title}/></Label>
     {kind==='guide'?<>
-     <Label className="label">{p.billing}<NativeSelect name="level" defaultValue={loaded.level??'free'}><NativeSelectOption value="free">{p.free}</NativeSelectOption><NativeSelectOption value="premium">{p.premium}</NativeSelectOption></NativeSelect></Label>
+     <Label className="label">{p.billing}<FormSelect name="level" defaultValue={loaded.level??'free'}><FormSelectOption value="free">{p.free}</FormSelectOption><FormSelectOption value="premium">{p.premium}</FormSelectOption></FormSelect></Label>
      <Label className="label">{workspaceMessages[locale].scholarshipCycleId}<Input name="cycleId" defaultValue={loaded.cycleId??''} placeholder={workspaceMessages[locale].optional}/></Label>
      <Label className="label">{p.source}<Textarea name="sources" defaultValue={loaded.sources?.join('\n')} rows={2}/></Label>
      {Array.from({length:steps},(_,i)=><fieldset key={i} className="grid gap-3 rounded-xl bg-secondary/40 p-4">

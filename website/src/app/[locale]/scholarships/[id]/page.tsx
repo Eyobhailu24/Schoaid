@@ -11,16 +11,20 @@ import { requireLocale } from '@/i18n/locale';
 import { ApiError } from '@/lib/api/client';
 import { serverApi } from '@/lib/api/server';
 import type { Listing } from '@/lib/api/types';
+import { publishedListing } from '@/lib/api/catalog';
+import { publicMetadata } from '@/lib/seo';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
+  const { locale: language, id } = await params; const locale = requireLocale(language);
+  const item = await publishedListing(id, locale);
+  return publicMetadata(locale, `/scholarships/${id}`, item.title, `${item.providerName}. ${item.summary}`);
+}
 
 export default async function ScholarshipDetails({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: language, id } = await params;
   const locale = requireLocale(language);
   const m = messages[locale];
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const item = await serverApi<Listing>(`/scholarships/${id}?locale=${locale}`).catch((error) => {
-    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
-    throw error;
-  });
+  const item = await publishedListing(id, locale);
   return <main className="shell py-7">
     <Link href={`/${locale}#scholarships`} className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-brand"><ArrowLeft size={16} />{m.browseAll}</Link>
     <section className="enter rounded-[1.65rem] border border-transparent bg-secondary px-6 py-8 sm:p-10">

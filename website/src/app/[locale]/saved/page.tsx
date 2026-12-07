@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { Card } from "@/components/ui/card";
 import { ListingCard } from '@/features/catalog/components/listing-card';
 import { messages } from '@/i18n/messages';

@@ -2,6 +2,8 @@
 
 Schoaid is a bilingual scholarship catalog, application workspace, and guide service. `website/`, `backend/`, and `mobile/` are independently installed and built. See the [architecture](docs/architecture.md) and [engineering guide](AGENTS.md).
 
+The website includes password recovery, localized metadata and sharing previews, a published-content sitemap, support and draft policy pages, and an adaptive footer. See the [integration setup](docs/integrations.md) for provider configuration and the [starter source review](docs/source-review.md) before publishing scholarship content. Admin → Integrations displays missing settings and callback URLs without exposing credentials.
+
 ## Run locally
 
 Use Node.js 22.13 or newer and a new Neon branch or local PostgreSQL database. Run each block from the indicated folder.

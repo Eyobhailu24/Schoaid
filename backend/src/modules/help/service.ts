@@ -6,7 +6,8 @@ import { generateHelp } from '../../integrations/xkiro.ts';
 
 type Article = { slug: string; title: string; answer: string; locale: string };
 type Input = { slug: string; locale: string; title: string; answer: string; keywords: string };
-const stopWords = new Set(['about','and','can','does','for','how','the','this','what','when','where','with','you','your']);
+const stopWords = new Set(['a','an','about','am','are','as','at','and','be','can','could','do','does','for','from','has','have','how','i','in','is','it','me','my','of','on','or','our','should','that','the','this','to','was','we','what','when','where','which','who','why','will','with','would','you','your',
+  'እንዴት','የት','ምን','ነው','አለ','እና','እፈልጋለሁ']);
 
 export async function helpArticles(locale: string) {
   return (await db.execute<Article>(sql`
@@ -47,7 +48,7 @@ async function budget(key: string, limits: number, seconds: number) {
   return bucket.hits <= limits;
 }
 
-export async function answerHelp(raw: string, locale: 'en' | 'am', visitor: string) {
+export async function answerHelp(raw: string, locale: 'en' | 'am', visitor: string, options: { generate?: boolean } = {}) {
   const digest = createHmac('sha256', process.env.BETTER_AUTH_SECRET || 'development').update(visitor).digest('hex');
   if (!await budget(`visitor:${digest}`, 10, 60)) throw new HTTPException(429, { message: 'Try again in a minute.' });
   const question = raw.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, '[email removed]').replace(/\b\d{7,}\b/g, '[number removed]');
@@ -68,7 +69,7 @@ export async function answerHelp(raw: string, locale: 'en' | 'am', visitor: stri
     sources: [{ title: locale === 'am' ? 'እርዳታ' : 'Help', url: `/${locale}/help` }],
   };
   const modelBudget = Number(process.env.XKIRO_DAILY_LIMIT) || 100;
-  const reply = process.env.XKIRO_API_KEY?.trim() && await budget('provider:day', modelBudget, 86400)
+  const reply = options.generate !== false && process.env.XKIRO_API_KEY?.trim() && await budget('provider:day', modelBudget, 86400)
     ? await generateHelp(question, locale, ranked.map((entry) => ({ title: entry.title, text: entry.answer.slice(0, 1200) }))).catch(() => null)
     : null;
   if (reply) return { answer: reply.answer, sources: [...new Set(reply.citations)].map((index) => source(ranked[index - 1])) };

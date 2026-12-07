@@ -1,7 +1,9 @@
+import { publicMetadata } from '@/lib/seo';
+import { siteMessages } from '@/i18n/site';
 export const dynamic = 'force-dynamic';
 import { Card } from "@/components/ui/card";
 import { PageIntro } from '@/components/page-intro';
-import { HelpChat } from '@/features/help/components/chat';
+import { HelpAssistant } from '@/features/help/components/help-assistant';
 import { requireLocale } from '@/i18n/locale';
 import { portal } from '@/i18n/portal';
 import { serverApi } from '@/lib/api/server';
@@ -17,7 +19,12 @@ export default async function Help({ params }: { params: Promise<{ locale: strin
           <summary className="cursor-pointer font-semibold">{article.title}</summary>
           <p className="mt-2 whitespace-pre-line leading-relaxed text-muted-foreground">{article.answer}</p>
         </details>) : <p>{p.empty}</p>}</section></Card>
-      <HelpChat locale={locale}/>
+      <HelpAssistant locale={locale}/>
     </div>
   </main>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = requireLocale((await params).locale); const t = siteMessages[locale];
+  return publicMetadata(locale, '/help', t.help, t.helpDescription);
 }

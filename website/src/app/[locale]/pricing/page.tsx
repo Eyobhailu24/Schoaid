@@ -1,3 +1,5 @@
+import { publicMetadata } from '@/lib/seo';
+import { siteMessages } from '@/i18n/site';
 export const dynamic = 'force-dynamic';
 import { Card } from "@/components/ui/card";
 import Link from 'next/link';
@@ -27,4 +29,9 @@ export default async function Pricing({ params }: {params:Promise<{locale:string
      </article></Card>
    </div>
  </main>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = requireLocale((await params).locale); const t = siteMessages[locale];
+  return publicMetadata(locale, '/pricing', t.premium, t.pricingDescription);
 }

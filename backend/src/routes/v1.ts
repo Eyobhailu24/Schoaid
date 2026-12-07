@@ -4,12 +4,13 @@ import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 import { requireUser } from '../middleware/session.ts';
 import { filters, listingInput, locale, cycleId } from '../modules/catalog/schemas.ts';
-import { getPublished, listPublished, listSaved } from '../modules/catalog/repository.ts';
+import { getPublished, listPublished, listSaved, publicIndex } from '../modules/catalog/repository.ts';
 import { listEditorial, publishDraft, saveDraft, updatePublishedDeadline, archiveCycle } from '../modules/catalog/service.ts';
 import { listApplications, setSaved, setTask, startApplication, updateApplication } from '../modules/applications/service.ts';
 import { accessCatalog, accountAccess, assignRole, getCapabilities, saveRole, saveTemplate } from '../modules/access/service.ts';
 
 import { endpoints,openApi,type Description } from './openapi.ts';
+import { integrationReadiness, providerCallbacks } from '../config/integrations.ts';
 
 export const v1 = new Hono();
 
@@ -43,6 +44,10 @@ const assignmentInput = z.object({ email: z.email().max(254), role: roleCode, as
 
 route({ method: 'get', path: '/scholarships', summary: 'List published scholarships', query:filters }, async (c) =>
   c.json(await listPublished(valid(filters, c.req.query()))));
+route({ method: 'get', path: '/public-index', summary: 'List published scholarship identifiers for the website sitemap', query: z.object({ after: z.uuid().optional() }) }, async c => {
+  c.header('Cache-Control', 'public, max-age=0, s-maxage=300');
+  return c.json(await publicIndex(valid(z.object({ after: z.uuid().optional() }), c.req.query()).after));
+});
 route({ method: 'get', path: '/scholarships/:id', summary: 'Read a published scholarship', query:z.object({locale}) }, async (c) => {
   const item = await getPublished(valid(cycleId, c.req.param('id')), valid(locale, c.req.query('locale')));
   if (!item) throw new HTTPException(404, { message: 'Scholarship not found.' });
@@ -51,6 +56,10 @@ route({ method: 'get', path: '/scholarships/:id', summary: 'Read a published sch
 route({ method: 'get', path: '/me', summary: 'Read your account and permissions', authenticated: true }, async (c) => {
   const user = await requireUser(c);
   return c.json({ id: user.id, name: user.name, email: user.email, ...await getCapabilities(user.id) });
+});
+route({ method: 'get', path: '/admin/integrations', summary: 'Inspect integration configuration without exposing secrets', authenticated: true }, async c => {
+  await requireUser(c, 'staff.enter', 'roles.manage');
+  return c.json({ integrations: integrationReadiness(), callbacks: providerCallbacks() });
 });
 route({ method: 'get', path: '/saved', summary: 'List your saved scholarships', authenticated: true }, async (c) => {
   const user = await requireUser(c, 'applications.manage_own');

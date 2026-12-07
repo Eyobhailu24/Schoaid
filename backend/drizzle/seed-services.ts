@@ -1,3 +1,4 @@
+import { starterHelp } from './starter-help.ts';
 import { sql } from 'drizzle-orm';
 import { starterCatalog } from './starter-catalog.ts';
 import { db,pool } from '../src/db/client.ts';
@@ -5,18 +6,6 @@ import { publishGuide } from '../src/modules/guides/service.ts';
 import { publishHelp } from '../src/modules/help/service.ts';
 import { seedDiscoverySources } from '../src/modules/discovery/service.ts';
 
-const help = [
-  ['start-checklist','How do I start a checklist?','Open a scholarship and select Start application. Your checklist appears under Applications. Select each task as you finish it.','checklist start application progress tasks',
-    'የተግባር ዝርዝር እንዴት ልጀምር?','ስኮላርሺፑን ይክፈቱና ማመልከቻ ጀምር የሚለውን ይምረጡ። ዝርዝርዎን በማመልከቻዎች ውስጥ ያገኛሉ።','የተግባር ዝርዝር ማመልከቻ'],
-  ['save-scholarship','Where are my saved scholarships?','Sign in, open a scholarship, and select Save. Open Saved from your dashboard to find it again.','saved save bookmarks scholarship dashboard',
-    'ያስቀመጥኳቸውን ስኮላርሺፖች የት አገኛለሁ?','ይግቡ፣ ስኮላርሺፑን ይክፈቱና ያስቀምጡ። ከዳሽቦርድዎ የተቀመጡ የሚለውን ይክፈቱ።','ስኮላርሺፕ አስቀምጥ ዳሽቦርድ'],
-  ['official-application','Where do I submit my application?','Use Official application on the scholarship page to open the provider’s portal. Submit your application there and save the confirmation.','submit application official provider apply',
-    'ማመልከቻዬን የት አስገባለሁ?','የስኮላርሺፑን ገጽ ከፍተው ኦፊሴላዊ ማመልከቻ የሚለውን ይምረጡ። ማመልከቻዎን በአቅራቢው ገጽ ያስገቡ።','ኦፊሴላዊ ማመልከቻ አስገባ'],
-  ['telebirr-receipt','How do I submit a Telebirr receipt?','Open Billing, choose Submit Telebirr proof, and send the displayed amount to the listed recipient. Add the transaction reference or a clear receipt. Check Billing for the decision.','telebirr receipt payment transaction reference proof screenshot billing',
-    'የቴሌብር ደረሰኝ እንዴት አስገባለሁ?','ክፍያ የሚለውን ይክፈቱ። የቴሌብር ደረሰኝ ማስገቢያውን ይምረጡና የግብይት ቁጥርዎን ወይም ግልጽ ደረሰኝ ያስገቡ።','ቴሌብር ደረሰኝ ግብይት ክፍያ'],
-  ['premium-reviews','How do I request feedback?','With active Premium access, open Document & essay reviews from the dashboard. Choose the review type, upload the document, and say what you want checked. Return to the same page for the feedback.','premium essay document review feedback upload template',
-    'አስተያየት እንዴት እጠይቃለሁ?','ንቁ ፕሪሚየም መዳረሻ ካለዎት ከዳሽቦርድዎ የሰነድና የድርሰት ግምገማ ይክፈቱ። ዓይነቱን ይምረጡ፣ ፋይሉን ይጫኑ፣ የሚፈልጉትን ያስረዱ።','ፕሪሚየም ሰነድ ድርሰት ግምገማ'],
-] as const;
 const guides = [
  { slug:'prepare-your-application',level:'free',sources:[], locale:'en',title:'Prepare your scholarship application',steps:[
    {title:'Read the official requirements',instructions:'Check which applicants are eligible, what the scholarship covers, and whether a university application is required first.'},
@@ -44,7 +33,7 @@ const guides = [
 
 try {
   await seedDiscoverySources();
-  for (const [slug,title,answer,keywords,amTitle,amAnswer,amKeywords] of help) {
+  for (const [slug,title,answer,keywords,amTitle,amAnswer,amKeywords] of starterHelp) {
     await publishHelp({slug,title,answer,keywords,locale:'en'},undefined,true);
     await publishHelp({slug,title:amTitle,answer:amAnswer,keywords:amKeywords,locale:'am'},undefined,true);
   }

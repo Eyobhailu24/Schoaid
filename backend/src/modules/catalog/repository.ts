@@ -66,6 +66,15 @@ export async function getPublished(id: string, locale: string) {
   `)).rows[0];
 }
 
+export async function publicIndex(after?: string) {
+  const { rows } = await db.execute<{ id: string }>(sql`
+    SELECT id FROM (${published('en')}) listing
+    WHERE (${after ?? null}::uuid IS NULL OR id > ${after ?? null}::uuid)
+    ORDER BY id LIMIT 501
+  `);
+  return { items: rows.slice(0, 500), after: rows.length > 500 ? rows[499].id : null };
+}
+
 export async function listSaved(userId: string, locale: string) {
   return (await db.execute<Listing>(sql`
     SELECT listing.* FROM app.saved_scholarships saved

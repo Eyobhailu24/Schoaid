@@ -1,7 +1,7 @@
 'use client';
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect, FormSelectOption } from "@/components/ui/form-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { useState } from 'react';
@@ -31,7 +31,7 @@ export function ReviewPanel({locale,initial,active}:{locale:Locale;initial:Revie
     } catch(e) {setError(e instanceof Error?e.message:p.unavailable);} finally {setBusy(false);}
    }}>
     <h2 className="text-xl font-semibold">{p.requestReview}</h2>
-    <Label className="label">{p.reviews}<NativeSelect name="kind" className="field"><NativeSelectOption value="document">{p.document}</NativeSelectOption><NativeSelectOption value="essay">{p.essay}</NativeSelectOption></NativeSelect></Label>
+    <Label className="label">{p.reviews}<FormSelect name="kind" className="field"><FormSelectOption value="document">{p.document}</FormSelectOption><FormSelectOption value="essay">{p.essay}</FormSelectOption></FormSelect></Label>
     <Label className="label">{p.note}<Textarea name="notes" maxLength={1500} placeholder={p.reviewHint} className="field" rows={3}/></Label>
     <Label className="label">{p.addFile}<Input className="field" name="file" type="file" accept="image/jpeg,image/png,application/pdf" required/></Label>
     <Button type="submit" disabled={busy}>{p.submit}</Button>

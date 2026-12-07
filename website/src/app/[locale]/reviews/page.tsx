@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { PageIntro } from '@/components/page-intro';
 import { ReviewPanel } from '@/features/reviews/components/review-panel';
 import type { Review } from '@/features/reviews/types';

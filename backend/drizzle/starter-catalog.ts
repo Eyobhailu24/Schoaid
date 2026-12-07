@@ -67,10 +67,13 @@ const sources: Entry[] = [
     'Award categories and funding depend on assessed need and other criteria.', 'Review nomination, academic, leadership, and financial need criteria and check the separate award deadline.'],
   ['pearson-international', 'Lester B. Pearson International Scholarship', 'University of Toronto', 'CA', ['bachelor'], 'full',
     'https://future.utoronto.ca/pearson-scholarships',
-    'Check coverage for tuition, books, incidental fees, and residence on the official award page.', 'Confirm international student, secondary school nomination, and first-entry requirements.'],
+    'Check coverage for tuition, books, incidental fees, and residence on the official award page.', 'Confirm international student, secondary school nomination, and first-entry requirements. For 2027 entry: school nomination was due 9 October, admission 16 October, and scholarship documents 6 November 2026. The provider prohibits generative AI content in award applications.'],
 ];
 
 const windows: Record<string, { opensOn?: string; deadline?: string; closed?: boolean }> = {
+  'reach-oxford': { deadline: '2027-01-26' },
+  'mbzuai-graduate': { deadline: '2026-12-15' },
+  'pearson-international': { deadline: '2026-11-06', closed: true },
   'chevening-ethiopia': { closed: true },
   'czech-government-ethiopia': { deadline: '2026-09-30', closed: true },
   'bristol-think-big': { deadline: '2027-03-19' },

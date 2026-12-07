@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { notFound } from 'next/navigation';
 import { requireLocale } from '@/i18n/locale';
 import { requireAccount } from '@/lib/api/server';

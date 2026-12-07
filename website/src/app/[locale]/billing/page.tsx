@@ -1,3 +1,5 @@
+import { privateMetadata } from '@/lib/seo';
+export const metadata = privateMetadata;
 import { PageIntro } from '@/components/page-intro';
 import { BillingPanel } from '@/features/billing/components/billing-panel';
 import type { Billing, Plans } from '@/features/billing/types';

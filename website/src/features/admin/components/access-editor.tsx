@@ -3,7 +3,7 @@
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { FormSelect, FormSelectOption } from "@/components/ui/form-select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs,TabsList,TabsTrigger } from "@/components/ui/tabs";
 import { useState } from 'react';
@@ -63,10 +63,10 @@ export function AccessEditor({ locale, initial, userId }: { locale: Locale; init
           onChange={(e) => setRole({ ...role, name: e.target.value })} /></Label>
       </div>
       <div className="flex flex-wrap items-end gap-2">
-        <Label className="label flex-1">{m.chooseTemplate}<NativeSelect className="field" value={template} onChange={(e) => setTemplate(e.target.value)}>
-          <NativeSelectOption value="">{m.chooseTemplate}</NativeSelectOption>
-          {catalog.data.templates.map((item) => <NativeSelectOption key={item.code} value={item.code}>{item.name}</NativeSelectOption>)}
-        </NativeSelect></Label>
+        <Label className="label flex-1">{m.chooseTemplate}<FormSelect className="field" value={template} onValueChange={setTemplate}>
+          <FormSelectOption value="">{m.chooseTemplate}</FormSelectOption>
+          {catalog.data.templates.map((item) => <FormSelectOption key={item.code} value={item.code}>{item.name}</FormSelectOption>)}
+        </FormSelect></Label>
         <Button type="button" variant="outline" disabled={!template} onClick={apply}>{m.applyTemplate}</Button>
       </div>
       {template && <p className="hint">{additional.length
@@ -115,8 +115,8 @@ export function AccessEditor({ locale, initial, userId }: { locale: Locale; init
     }}>
       <Label className="label">{m.email}<Input type="email" required className="field" name="email" /></Label>
       <div className="label"><Label htmlFor="assignment-role">{m.role}</Label>
-        <NativeSelect id="assignment-role" name="role" required className="field"><NativeSelectOption value="">{m.defaultRole}</NativeSelectOption>
-          {catalog.data.roles.filter(item=>item.code!=='customer').map(({ code, name }) => <NativeSelectOption key={code} value={code}>{name}</NativeSelectOption>)}</NativeSelect>
+        <FormSelect id="assignment-role" name="role" required className="field"><FormSelectOption value="">{m.defaultRole}</FormSelectOption>
+          {catalog.data.roles.filter(item=>item.code!=='customer').map(({ code, name }) => <FormSelectOption key={code} value={code}>{name}</FormSelectOption>)}</FormSelect>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" value="assign" disabled={write.isPending}>{m.grant}</Button>
