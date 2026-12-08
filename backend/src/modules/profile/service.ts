@@ -13,6 +13,28 @@ const initial: Profile = {
 };
 const textArray = (values: string[]) => sql`ARRAY[${sql.join(values.map((value) => sql`${value}`),sql`, `)}]::text[]`;
 
+export async function saveStudyProfile(user:string,profile:Pick<Profile,'residence'|'education'|'citizenships'|'targets'|'fields'|'tests'>){
+  await db.transaction(async tx=>{
+    await tx.execute(sql`INSERT INTO app.student_profiles(user_id,locale,time_zone,residence_country,education_level,target_degree_levels,field_codes)
+      VALUES(${user},${initial.locale},${initial.timeZone},${profile.residence},${profile.education},${textArray(profile.targets)},${textArray(profile.fields)})
+      ON CONFLICT(user_id) DO UPDATE SET residence_country=excluded.residence_country,education_level=excluded.education_level,
+      target_degree_levels=excluded.target_degree_levels,field_codes=excluded.field_codes,updated_at=now()`);
+    await tx.execute(sql`DELETE FROM app.student_citizenships WHERE user_id=${user}`);
+    await tx.execute(sql`DELETE FROM app.student_test_results WHERE user_id=${user}`);
+    for(const country of new Set(profile.citizenships))await tx.execute(sql`INSERT INTO app.student_citizenships(user_id,country) VALUES(${user},${country})`);
+    for(const test of profile.tests)await tx.execute(sql`INSERT INTO app.student_test_results(user_id,test_code,score,taken_on) VALUES(${user},${test.code},${test.score},${test.takenOn})`);
+  });
+}
+
+export async function savePreferences(user:string,preferences:Pick<Profile,'locale'|'timeZone'|'reminders'>){
+  await db.transaction(async tx=>{
+    await tx.execute(sql`INSERT INTO app.student_profiles(user_id,locale,time_zone) VALUES(${user},${preferences.locale},${preferences.timeZone})
+      ON CONFLICT(user_id) DO UPDATE SET locale=excluded.locale,time_zone=excluded.time_zone,updated_at=now()`);
+    await tx.execute(sql`INSERT INTO app.notification_preferences(user_id,channel,purpose,enabled) VALUES(${user},'email','deadline_updates',${preferences.reminders})
+      ON CONFLICT(user_id,channel,purpose) DO UPDATE SET enabled=excluded.enabled,updated_at=now()`);
+  });
+}
+
 export async function readProfile(user: string) {
   const [profile] = (await db.execute<Profile>(sql`SELECT locale,time_zone AS "timeZone",residence_country AS residence,
     education_level AS education,target_degree_levels AS targets,field_codes AS fields,

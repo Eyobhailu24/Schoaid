@@ -20,7 +20,7 @@ npm run db:seed-services
 npm run dev
 ```
 
-Run `npm run worker` in a second terminal from `backend/` for weekly discovery, receipt OCR, expired file cleanup, provider reconciliation, and deadline email jobs. To scan immediately from that folder, run `npm run discovery:scan`. Staff can open **Discovery** to review candidates. Published content is controlled through **Editorial review**.
+Run `npm run worker` in a second terminal from `backend/` for weekly discovery, receipt OCR, expired file cleanup, provider reconciliation, and deadline email jobs. To scan immediately from that folder, run `npm run discovery:scan`. Published content is controlled through **Editorial review**.
 
 ### Website
 
@@ -31,7 +31,7 @@ npm ci --include=dev
 npm run dev
 ```
 
-Visit [localhost:3000](http://localhost:3000). Sign up for a local account and read its ID at [your account endpoint](http://localhost:3000/api/v1/me). Run `npm run admin:grant -- <user-id>` from `backend/` to provision the first Admin. Every authenticated account inherits Customer. In **Admin → Access control**, use a template to build a role, choose any additional permissions, and assign it by email.
+Visit [localhost:3000](http://localhost:3000). Sign up for a local account and read its ID at [your account endpoint](http://localhost:3000/api/v1/me). Run `npm run admin:grant -- <user-id>` from `backend/` to provision the first Admin. Every authenticated account inherits Customer. Admins and authorized staff land in the admin dashboard after sign-in; customers land in their personal dashboard. In **Admin → Access control**, open Roles to add a role from a template or from scratch. Open User assignments, search for a user, select them, and assign or revoke their roles.
 
 The catalog seed contains 20 official-source drafts. Confirm the current cycle and publish the listings you want visible. A separate seed installs bilingual guides for all 20 starter opportunities, general guides, Premium templates, and public help. Existing edited text is preserved.
 
@@ -65,11 +65,21 @@ The versioned API document is served at `/api/v1/openapi.json`. Private download
 
 ## Administration
 
-In **Editorial review**, editing a published scholarship saves a proposal. Publishing applies the reviewed change atomically and retains its previous version. Existing applications retain their original requirements and guide checklist. **Help & guides** supports drafts, revision history, previews, publication, and archiving.
+The admin uses one collapsible desktop sidebar and a mobile navigation sheet, with **My profile**, theme selection and logout. The sidebar has no profile avatar or Discovery section. Old admin Discovery URLs redirect to the dashboard; existing backend monitoring and data are retained. Collections share URL-based search, sorting and pagination. Each section and subsection has its own route; selecting a record opens its detail/editor page. Roles, permission templates, users, scholarships, content and billing configuration have permission-checked management actions.
 
-**Billing management** controls regional prices and document/essay allowances. Activate a Stripe regional price only after its amount, currency and period match the provider price. The starter review allowance is two documents and two essays per access period. Full manual refunds and reversals are recorded only after checking the completed action in merchant records.
+Admins manage their own account at `/en/admin/profile/account`, with separate security and session pages. Students use `/en/profile/account`, `/security`, `/sessions`, `/study` and `/preferences` beneath the profile route. Account details, password and session controls share the same components across both roles. Name changes affect only the signed-in user. Email changes require a verified current email, approval in its inbox and verification in the new inbox; email delivery must be configured. Password changes require the current password and revoke other sessions. Social-only accounts can set a password through the verified email recovery flow. Session management requires recent authentication and never returns session tokens through the product API.
 
-The payment queue has review, awaiting-proof, and resolved tabs. **Discovery** compares extracted source values with the current listing. Failed sources retry with backoff. Set `DISCOVERY_INTERVAL_DAYS=7` or `14` to choose the scan interval.
+Study details and preferences have separate PATCH endpoints so saving one preserves the other. Scrollbars use the page, sidebar, card and popover surface tokens in both themes, with native forced-color behavior retained.
+
+**Users** supports creation with an initial password, profile updates, suspension/reactivation, session revocation and account closure. Closing an account anonymizes personal data and retains financial history. Active subscriptions must end first. The last active Admin cannot be removed or suspended. Built-in Admin and Customer roles cannot be edited or deleted; assigned custom roles must be revoked or reassigned before deletion.
+
+In **Editorial review**, editing a published scholarship saves a proposal. Publishing applies the reviewed change atomically and retains its previous version. Existing applications retain their original requirements and guide checklist. **Help & guides** has separate guide and help-article lists, dedicated editors, revision history, previews, publication and archiving. Published content must be archived before deletion; referenced guide history is retained.
+
+**Billing management** controls plans, their feature permissions, regional prices and document/essay allowances. Each regional price belongs to a plan, and checkout grants access to that plan. Activate a Stripe regional price only after its amount, currency and period match the provider price. Price identity, plan, amount, currency and period are immutable once created; retire an old offer and create a new price for these changes. The starter review allowance is two documents and two essays per access period. Full manual refunds and reversals are recorded only after checking the completed action in merchant records. Payment history is retained.
+
+Payment queues have separate needs-review, awaiting-proof and resolved pages. Review managers can assign reviewers and manage feedback and request status. Backend discovery continues to process sources and retry failures with backoff. Set `DISCOVERY_INTERVAL_DAYS=7` or `14` for the default interval; **Integrations → Discovery** can override the schedule or pause automatic scans. Provider credentials remain in backend environment configuration.
+
+Backend HTTP handlers and request schemas live with their domains under `backend/src/modules/<feature>/`; `routes/v1.ts` composes the routers and publishes `/api/v1/openapi.json`. Run `npm run db:migrate` before starting this version, including migrations `0007_admin_management` and `0008_admin_plan_prices`.
 
 ## Deployment
 

@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import Link from 'next/link';
-import { ArrowUpRight,Files,NotebookTabs,ShieldCheck,Telescope,WalletCards } from 'lucide-react';
+import { ArrowUpRight,Files,NotebookTabs,ShieldCheck,WalletCards } from 'lucide-react';
 import { PageIntro } from '@/components/page-intro';
 import { requireLocale } from '@/i18n/locale';
 import { messages } from '@/i18n/messages';
@@ -12,17 +12,15 @@ export default async function AdminDashboard({params}:{params:Promise<{locale:st
  const locale=requireLocale((await params).locale);
  const account=await requireAccount(locale,`/${locale}/admin`);
  const p=portal[locale],m=messages[locale],am=locale==='am';
- const [editorial,payments,reviews,discovery]=await Promise.all([
+ const [editorial,payments,reviews]=await Promise.all([
    account.catalog?serverApi<{state:string}[]>('/admin/scholarships',true):[],
    account.payments?serverApi<Item[]>('/admin/payments',true):[],
    account.reviews?serverApi<Item[]>('/admin/reviews',true):[],
-   account.catalog?serverApi<{candidates:Item[]}>('/admin/discovery',true):{candidates:[]},
  ]);
  const cards=[
    {show:account.catalog,label:m.review,path:'catalog',Icon:NotebookTabs,count:editorial.filter(x=>x.state==='draft').length},
    {show:account.payments,label:p.payments,path:'payments',Icon:WalletCards,count:payments.filter(x=>['submitted','needs_review','auto_check'].includes(x.status)).length},
    {show:account.reviews,label:p.reviews,path:'reviews',Icon:Files,count:reviews.filter(x=>x.status!=='completed').length},
-   {show:account.catalog,label:p.discovery,path:'discovery',Icon:Telescope,count:discovery.candidates.filter(x=>x.status==='pending').length},
    {show:account.roles,label:m.access,path:'access',Icon:ShieldCheck},
  ];
  return <div className="grid gap-4">

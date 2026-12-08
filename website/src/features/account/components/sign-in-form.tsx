@@ -1,5 +1,6 @@
 'use client';
 
+import { accountMessages } from '../messages';
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import { authClient } from '@/lib/api/auth';
 import { messages, type Locale } from '@/i18n/messages';
 import { siteMessages } from '@/i18n/site';
 
-export function SignInForm({ locale, next, google, facebook, telegram, emailPassword }: { locale: Locale; next: string; google: boolean; facebook:boolean; telegram:boolean; emailPassword: boolean }) {
+export function SignInForm({ locale, next, google, facebook, telegram, emailPassword,reauth=false }: { locale: Locale; next: string; google: boolean; facebook:boolean; telegram:boolean; emailPassword: boolean;reauth?:boolean }) {
   const m = messages[locale];
   const p = portal[locale];
   const [create, setCreate] = useState(false);
@@ -48,6 +49,7 @@ export function SignInForm({ locale, next, google, facebook, telegram, emailPass
   return <Card className="enter mx-auto w-full max-w-md gap-5 p-7 sm:p-9">
     <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-primary">{create ? <UserRoundPlus/> : <LogIn/>}</span>
     <h1 className="text-2xl font-semibold tracking-tight">{create ? m.signUp : m.signIn}</h1>
+    {reauth&&<p className="text-sm text-muted-foreground">{accountMessages[locale].reauthHelp}</p>}
     {emailPassword && <form className="grid gap-4" onSubmit={submit}>
       {create && <Label className="label">{m.name}<Input name="name" required maxLength={100} className="field" autoComplete="name" /></Label>}
       <Label className="label">{m.email}<Input name="email" type="email" required className="field" autoComplete="email" /></Label>
@@ -72,9 +74,9 @@ export function SignInForm({ locale, next, google, facebook, telegram, emailPass
         : <Button variant="outline" disabled><Send size={16}/>{p.telegram}<span className="hint">{p.unavailable}</span></Button>}
     </div>
     {(!google && !facebook && !telegram && !emailPassword) && <p role="alert" className="mt-3 text-sm text-destructive">{m.signInUnavailable}</p>}
-    <Button asChild variant="ghost" className="w-full"><Link href={`/${locale}/verify-email`}>{locale==='am'?'በኢሜይል ኮድ ይግቡ':'Continue with an email code'}</Link></Button>
+    <Button asChild variant="ghost" className="w-full"><Link href={`/${locale}/verify-email?next=${encodeURIComponent(next)}`}>{locale==='am'?'በኢሜይል ኮድ ይግቡ':'Continue with an email code'}</Link></Button>
     {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
-    {emailPassword && <Button variant="ghost" className="w-full" onClick={() => { setCreate(!create); setError(''); }}>
+    {emailPassword && !reauth && <Button variant="ghost" className="w-full" onClick={() => { setCreate(!create); setError(''); }}>
       {create ? m.signIn : m.signUp}
     </Button>}
   </Card>;

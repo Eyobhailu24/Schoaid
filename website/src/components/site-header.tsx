@@ -19,6 +19,7 @@ export function SiteHeader({locale}:{locale:Locale}) {
   {href:`/${locale}#scholarships`,text:m.discover},{href:`/${locale}/guides`,text:p.guides},
   {href:`/${locale}/help`,text:p.help},{href:`/${locale}/pricing`,text:p.premium},
   ...(account.data?[{href:`/${locale}/dashboard`,text:p.dashboard}]:[]),
+  ...(account.data?[{href:`/${locale}/${account.data.staff?'admin/profile':'profile'}`,text:p.profile}]:[]),
   ...(account.data?.staff?[{href:`/${locale}/admin`,text:m.admin}]:[]),
  ];
  return <header className="site-header">
