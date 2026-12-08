@@ -1,3 +1,4 @@
+import { createSlug } from '../../db/identifiers.ts';
 import { load } from 'cheerio';
 import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
@@ -91,7 +92,7 @@ export async function saveDiscoverySource(label: string, url: string, enabled: b
 export async function discoveryItem(kind: 'sources' | 'candidates' | 'runs', id: string) {
     const source = kind === 'sources' ? sql `SELECT id,label,url,enabled,last_error AS error FROM app.discovery_sources WHERE id=${id}` : kind === 'runs' ?
         sql `SELECT id,started_at AS "startedAt",completed_at AS "completedAt",status,checked,errors FROM app.discovery_runs WHERE id=${id}` :
-        sql `SELECT c.id,c.title,c.link_url AS url,c.evidence,c.status,c.proposed,s.label AS source,s.cycle_id AS "cycleId" FROM app.discovery_candidates c JOIN app.discovery_sources s ON s.id=c.source_id WHERE c.id=${id}`;
+        sql `SELECT c.id,c.title,c.link_url AS url,c.evidence,c.status,c.proposed,c.draft_id AS "draftId",c.reviewed_at AS "reviewedAt",s.label AS source,s.cycle_id AS "cycleId" FROM app.discovery_candidates c JOIN app.discovery_sources s ON s.id=c.source_id WHERE c.id=${id}`;
     const [item] = (await db.execute(source)).rows;
     if (!item)
         throw new HTTPException(404, { message: 'Item not found.' });
@@ -216,15 +217,18 @@ export async function runDiscovery(force = false) {
     }
     return true;
 }
-export async function decideCandidate(id: string, actor: string, input?: ListingInput) {
+export async function decideCandidate(id: string, actor: string, proposed?: Omit<ListingInput,'slug'>) {
     return db.transaction(async (tx) => {
         const [row] = (await tx.execute<{
             link_url: string;
             status: string;
+            cycle_id: string | null;
         }>(sql `
-      SELECT link_url,status FROM app.discovery_candidates WHERE id=${id} FOR UPDATE`)).rows;
+      SELECT c.link_url,c.status,s.cycle_id FROM app.discovery_candidates c JOIN app.discovery_sources s ON s.id=c.source_id WHERE c.id=${id} FOR UPDATE OF c`)).rows;
         if (!row || row.status !== 'pending')
             throw new HTTPException(409, { message: 'This proposal has already been reviewed.' });
+        const [linked]=row.cycle_id?(await tx.execute<{slug:string;cycle:string}>(sql`SELECT s.slug,c.cycle_key AS cycle FROM app.scholarship_cycles c JOIN app.scholarships s ON s.id=c.scholarship_id WHERE c.id=${row.cycle_id}`)).rows:[];
+        const input=proposed?{...proposed,slug:linked?.slug??createSlug(proposed.en.title),cycle:linked?.cycle??proposed.cycle}:undefined;
         if (input && approvedUrl(input.officialUrl).href !== approvedUrl(row.link_url).href) {
             throw new HTTPException(400, { message: 'Keep the official source from the discovery proposal.' });
         }

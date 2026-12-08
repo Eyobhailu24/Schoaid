@@ -16,7 +16,7 @@ export default async function Complete({ params, searchParams }: {
     if (next && next.startsWith(`/${locale}/`) && !/[\\\u0000-\u001f]/.test(next) && !/^\/(en|am)\/(auth|sign-in|verify-email|telegram)(\/|\?|$)/.test(next)) {
         const path = next.split('?')[0], admin = `/${locale}/admin`;
         const capabilities: Record<string, keyof Account> = {
-            catalog: 'catalog', accounts: 'support', access: 'roles', integrations: 'roles', content: 'catalog', profile: 'staff', payments: 'payments', reviews: 'reviews', billing: 'plans'
+            discovery:'catalog',knowledge:'knowledge',automation:'automation',catalog: 'catalog', accounts: 'support', access: 'roles', integrations: 'roles', content: 'catalog', profile: 'staff', payments: 'payments', reviews: 'reviews', billing: 'plans'
         };
         const section = path.slice(admin.length + 1).split('/')[0];
         const allowed = path === admin ? account.staff : path.startsWith(admin + '/') ? account.staff &&

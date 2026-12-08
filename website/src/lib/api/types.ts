@@ -27,6 +27,10 @@ export type CatalogPage = {
     hasNext: boolean;
 };
 export type Account = {
+    knowledge: boolean;
+    manageKnowledge: boolean;
+    automation: boolean;
+    manageAutomation: boolean;
     manageUsers: boolean;
     manageReviews: boolean;
     assignRoles: boolean;

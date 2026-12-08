@@ -10,6 +10,7 @@
     "db:seed": "node --env-file-if-exists=.env drizzle/seed-catalog.ts",
     "db:seed-services": "node --env-file-if-exists=.env drizzle/seed-services.ts",
     "worker": "node --env-file-if-exists=.env src/jobs/index.ts",
+    "knowledge:index": "node --env-file-if-exists=.env src/jobs/index.ts --once --help-only",
     "discovery:scan": "node --env-file-if-exists=.env src/jobs/index.ts --once --discovery",
     "admin:grant": "node --env-file-if-exists=.env src/modules/access/bootstrap.ts",
     "providers:check": "node --env-file-if-exists=.env src/commands/check-integrations.ts",

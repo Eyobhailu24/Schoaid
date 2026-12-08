@@ -41,3 +41,5 @@ Set `BETTER_AUTH_URL` to the website origin and `SITE_URL` in `website/.env.loca
 Set `SUPPORT_EMAIL`, `OPERATOR_NAME`, and `POLICY_EFFECTIVE_DATE` in the website environment. Choose `REFUND_POLICY=before-review` or `unused-7-days` only after deciding the commercial policy. Leave `LEGAL_PAGES_APPROVED=false` until the policy text, business details, retention periods, applicable legal terms, and translations are reviewed. Draft policy pages are labeled, excluded from the sitemap, and marked noindex. This configuration does not certify legal compliance.
 
 No support address, company identity, refund eligibility decision, provider approval, or live payment result is invented by the application.
+
+Knowledge indexing, worker heartbeat, job retry controls, and the Discovery review pages are described in the README under Knowledge and automation administration. Manage the discovery schedule in Admin / Automation / Schedules.

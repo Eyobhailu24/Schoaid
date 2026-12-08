@@ -11,13 +11,13 @@ const route = registerRoute(integrationsRoutes);
 route({
     method: 'get', path: '/admin/integrations/discovery/settings', summary: 'Read the discovery schedule', authenticated: true
 }, async (c) => {
-    await requireUser(c, 'staff.enter', 'roles.manage');
+    await requireUser(c, 'staff.enter', 'automation.read');
     return c.json(await discoverySettings());
 });
 route({
     method: 'put', path: '/admin/integrations/discovery/settings', summary: 'Update the discovery schedule', input: discoverySettingsInput, authenticated: true
 }, async (c) => {
-    const actor = await requireUser(c, 'staff.enter', 'roles.manage');
+    const actor = await requireUser(c, 'staff.enter', 'automation.read', 'automation.manage');
     await saveDiscoverySettings(await body(c, discoverySettingsInput), actor.id);
     return c.json({ saved: true });
 });

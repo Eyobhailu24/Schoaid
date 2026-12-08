@@ -20,7 +20,7 @@ const levels: Degree[] = ['bachelor', 'master', 'doctorate'];
 const funding: Funding[] = ['full', 'partial', 'unknown'];
 
 export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
-  locale: Locale; item?: EditorialItem; prefill?: { title:string; officialUrl:string }; busy: boolean; onSave: (draft: DraftInput) => void; onClose: () => void;
+  locale: Locale; item?: EditorialItem; prefill?: { title:string; officialUrl:string; deadline?:string; opensOn?:string; eligibility?:string; fundingDetails?:string }; busy: boolean; onSave: (draft: DraftInput) => void; onClose: () => void;
 }) {
   const m = adminMessages[locale];
   const ui = messages[locale],f=formMessages[locale];
@@ -63,7 +63,7 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
     <h2 className="text-xl font-semibold">{item ? m.edit : m.newDraft}</h2>
     <div className="grid gap-3 sm:grid-cols-2">
       {fields.map(({ key, label, ...options }) => item&&'fixed' in options?<div className="grid gap-2" key={key}><p className="text-sm text-muted-foreground">{label}</p><p className="font-medium">{item[key]}</p></div>:<Label className="label" key={key}>{label}
-        <Input className="field" name={key} defaultValue={item?.[key] ?? (key==='officialUrl' ? prefill?.officialUrl : '')} required={'required' in options}
+        <Input className="field" name={key} defaultValue={item?.[key] ?? (key==='officialUrl'||key==='deadline'||key==='opensOn' ? prefill?.[key] : '')} required={'required' in options}
           readOnly={Boolean(item && 'fixed' in options)} type={'type' in options ? options.type : 'text'}
           placeholder={'placeholder' in options ? options.placeholder : undefined} />
       </Label>)}
@@ -95,7 +95,7 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
       <legend className="px-2 font-semibold">{language === 'en' ? m.english : m.amharic}</legend>
       {copyFields.map(([key, label]) => <Label className="label" key={key}>{label}
         <Textarea lang={language} name={`${language}-${key}`} className="field" rows={key === 'title' ? 1 : 3}
-          required={language === 'en'} defaultValue={existing?.[language]?.[key] ?? (language==='en' && key==='title' ? prefill?.title.slice(0,160) : '')} />
+          required={language === 'en'} defaultValue={existing?.[language]?.[key] ?? (language==='en' ? key==='title' ? prefill?.title.slice(0,160) : key==='eligibility'||key==='fundingDetails'?prefill?.[key]:'' : '')} />
       </Label>)}
     </fieldset>)}
     <div className="flex gap-2"><Button type="submit" disabled={busy}>{m.save}</Button>

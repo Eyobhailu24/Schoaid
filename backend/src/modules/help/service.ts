@@ -3,6 +3,7 @@ import { HTTPException } from 'hono/http-exception';
 import { createHmac } from 'node:crypto';
 import { db } from '../../db/client.ts';
 import { generateHelp } from '../../integrations/xkiro.ts';
+import { knowledgeSettings } from '../knowledge/settings.ts';
 type Article = {
     slug: string;
     title: string;
@@ -63,6 +64,7 @@ async function budget(key: string, limits: number, seconds: number) {
 }
 export async function answerHelp(raw: string, locale: 'en' | 'am', visitor: string, options: {
     generate?: boolean;
+    diagnostics?: boolean;
 } = {}) {
     const digest = createHmac('sha256', process.env.BETTER_AUTH_SECRET || 'development').update(visitor).digest('hex');
     if (!await budget(`visitor:${digest}`, 10, 60))
@@ -80,18 +82,20 @@ export async function answerHelp(raw: string, locale: 'en' | 'am', visitor: stri
     LIMIT 4
   `)).rows : [];
     const source = (entry: Article) => ({ title: entry.title, url: `/${locale}/help#${entry.slug}` });
+    const diagnostic=options.diagnostics?{passages:ranked.map(entry=>({...source(entry),text:entry.answer}))}:{};
     if (!ranked.length)
         return {
+            ...diagnostic,mode:'no-match',
             answer: locale === 'am' ? 'ለዚህ ጥያቄ መልስ አላገኘሁም። የእርዳታ ገጹን ይመልከቱ።' : 'I couldn’t find that in the Schoaid help articles.',
             sources: [{ title: locale === 'am' ? 'እርዳታ' : 'Help', url: `/${locale}/help` }],
         };
-    const modelBudget = Number(process.env.XKIRO_DAILY_LIMIT) || 100;
-    const reply = options.generate !== false && process.env.XKIRO_API_KEY?.trim() && await budget('provider:day', modelBudget, 86400)
+    const settings=await knowledgeSettings();
+    const reply = options.generate !== false && settings.generationEnabled && process.env.XKIRO_API_KEY?.trim() && await budget('provider:day', settings.dailyLimit, 86400)
         ? await generateHelp(question, locale, ranked.map((entry) => ({ title: entry.title, text: entry.answer.slice(0, 1200) }))).catch(() => null)
         : null;
     if (reply)
-        return { answer: reply.answer, sources: [...new Set(reply.citations)].map((index) => source(ranked[index - 1])) };
-    return { answer: ranked[0].answer, sources: [source(ranked[0])] };
+        return { ...diagnostic,mode:'generated',answer: reply.answer, sources: [...new Set(reply.citations)].map((index) => source(ranked[index - 1])) };
+    return { ...diagnostic,mode:'fallback',answer: ranked[0].answer, sources: [source(ranked[0])] };
 }
 export async function indexHelp(revisionId: string) {
     await db.transaction(async (tx) => {

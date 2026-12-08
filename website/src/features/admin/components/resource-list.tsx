@@ -31,7 +31,8 @@ export type ListColumn = {
     date?: boolean;
     sortable?: boolean;
 };
-export function ResourceList({ locale, title, endpoint, columns, basePath, create = false, initial, initialQuery = '', statuses = [], description, detailQuery = '', itemQuery }: {
+export function ResourceList({ locale, title, endpoint, columns, basePath, create = false, initial, initialQuery = '', statuses = [], description, detailQuery = '', itemQuery,valueLabels }: {
+    valueLabels?: Record<string,string>;
     locale: Locale;
     title: string;
     endpoint: string;
@@ -68,7 +69,7 @@ export function ResourceList({ locale, title, endpoint, columns, basePath, creat
     });
     const sorts = columns.filter(c => c.sortable !== false), sort = params.get('sort') ?? sorts[0]?.key ?? 'name';
     const formatter = new Intl.DateTimeFormat(locale === 'am' ? 'am-ET' : 'en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
-    function value(row: ListRecord, column: ListColumn) { const v = row[column.key]; if (v == null)
+    function value(row: ListRecord, column: ListColumn) { const v = row[column.key]; if(typeof v==='string'&&['kind','state','status'].includes(column.key)&&valueLabels?.[v])return valueLabels[v]; if (v == null)
         return '—'; if (column.date) {
         const date = new Date(String(v));
         return Number.isNaN(date.getTime()) ? '—' : formatter.format(date) + ' UTC';

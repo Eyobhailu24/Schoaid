@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { automationRoutes } from '../modules/automation/routes.ts';
+import { knowledgeRoutes } from '../modules/knowledge/routes.ts';
 import { accountRoutes } from '../modules/account/routes.ts';
 import { accessRoutes } from '../modules/access/routes.ts';
 import { applicationsRoutes } from '../modules/applications/routes.ts';
@@ -16,6 +18,8 @@ import { uploadsRoutes } from '../modules/uploads/routes.ts';
 import { usersRoutes } from '../modules/users/routes.ts';
 import { openApi } from './openapi.ts';
 export const v1 = new Hono();
+v1.route('/',automationRoutes);
+v1.route('/',knowledgeRoutes);
 v1.route('/', accountRoutes);
 v1.route('/', catalogRoutes);
 v1.route('/', usersRoutes);

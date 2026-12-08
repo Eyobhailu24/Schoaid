@@ -5,6 +5,7 @@ import { PageIntro } from '@/components/page-intro';
 import { requireLocale } from '@/i18n/locale';
 import { messages } from '@/i18n/messages';
 import { portal } from '@/i18n/portal';
+import { operationsMessages } from '@/i18n/operations';
 import { requireAccount, serverApi } from '@/lib/api/server';
 
 type Item={status:string};
@@ -22,6 +23,9 @@ export default async function AdminDashboard({params}:{params:Promise<{locale:st
    {show:account.payments,label:p.payments,path:'payments',Icon:WalletCards,count:payments.filter(x=>['submitted','needs_review','auto_check'].includes(x.status)).length},
    {show:account.reviews,label:p.reviews,path:'reviews',Icon:Files,count:reviews.filter(x=>x.status!=='completed').length},
    {show:account.roles,label:m.access,path:'access',Icon:ShieldCheck},
+   {show:account.catalog,label:operationsMessages[locale].discovery,path:'discovery/candidates',Icon:NotebookTabs},
+   {show:account.knowledge,label:operationsMessages[locale].knowledge,path:'knowledge/overview',Icon:NotebookTabs},
+   {show:account.automation,label:operationsMessages[locale].automation,path:'automation/overview',Icon:ShieldCheck},
  ];
  return <div className="grid gap-4">
    <PageIntro title={p.dashboard} body={am?'የሚጠብቁ ስራዎችዎን ይመልከቱ።':'See what needs your attention.'}/>
