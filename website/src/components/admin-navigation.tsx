@@ -7,7 +7,7 @@ import { portal } from '@/i18n/portal';
 import { authClient } from '@/lib/api/auth';
 import type { Account } from '@/lib/api/types';
 import { useQueryClient } from '@tanstack/react-query';
-import { BookOpenCheck,Files,Globe,LayoutDashboard,LogOut,Menu,NotebookTabs,PanelLeftClose,PanelLeftOpen,PlugZap,ShieldCheck,UserRound,Users,WalletCards } from 'lucide-react';
+import { BookOpenCheck,Files,LayoutDashboard,LogOut,Menu,NotebookTabs,PanelLeftClose,PanelLeftOpen,PlugZap,ShieldCheck,UserRound,Users,WalletCards } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname,useRouter } from 'next/navigation';
 import { createContext,useContext,useEffect,useState } from 'react';
@@ -87,7 +87,6 @@ export function AdminNavigation({ locale, account, children }: {
             })}
   </nav>
   <div className="grid gap-1 border-t pt-3">
-   <Button asChild variant="ghost" className={compact ? 'px-0' : 'justify-start'}><Link href={`/${locale}`} aria-label={m.discover}><Globe size={18}/>{!compact && m.discover}</Link></Button>
    <div className={`flex items-center ${compact ? 'justify-center' : 'gap-2'}`}><ThemeToggle locale={locale}/></div>
    <Button variant="ghost" disabled={busy} aria-label={m.signOut} className={compact ? 'px-0' : 'justify-start'} onClick={() => void signOut()}><LogOut size={18}/>{!compact && m.signOut}</Button>
    {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
