@@ -1,3 +1,4 @@
+import { createSlug } from '../../db/identifiers.ts';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -30,6 +31,7 @@ route({
     method: 'post', path: '/admin/help', summary: 'Publish a help article revision', authenticated: true, input: publishHelpInput
 }, async (c) => {
     const user = await requireUser(c, staff, 'catalog.publish');
-    await publishHelp(await body(c, publishHelpInput), user.id);
-    return c.json({ published: true });
+    const input=await body(c,publishHelpInput),slug=input.slug??createSlug(input.title);
+    await publishHelp({...input,slug}, user.id);
+    return c.json({ published: true,slug,locale:input.locale });
 });

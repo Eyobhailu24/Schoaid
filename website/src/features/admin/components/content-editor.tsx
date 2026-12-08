@@ -15,6 +15,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { adminMessages } from '../messages';
 import { adminUi } from '../ui-messages';
+import { formMessages } from '../form-messages';
+import { RecordPicker } from './record-picker';
 import { ConfirmAction } from './confirm-action';
 type Entry = {
     kind: 'guide' | 'help';
@@ -37,6 +39,7 @@ export type Content = {
     locale?: Locale;
     level?: 'free' | 'premium';
     cycleId?: string | null;
+    cycleTitle?:string;
     sources?: string[];
     steps?: Step[];
     answer?: string;
@@ -51,7 +54,7 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
     initialContent?: Content;
 }) {
     const p = portal[locale], a = adminMessages[locale], am = locale === 'am';
-    const loaded = initialContent ?? {}, t = adminUi[locale], router = useRouter(), client = useQueryClient();
+    const loaded = initialContent ?? {}, f=formMessages[locale],t = adminUi[locale], router = useRouter(), client = useQueryClient();
     const base = `/${locale}/admin/content/${kind === 'guide' ? 'guides' : 'help'}`;
     const [steps, setSteps] = useState(loaded.steps?.length ?? 1), [preview, setPreview] = useState<Content>();
     const [busy, setBusy] = useState(false), [notice, setNotice] = useState(''), [failed, setFailed] = useState(false);
@@ -83,7 +86,7 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
             event.preventDefault();
             const form = new FormData(event.currentTarget);
             const value = (name: string) => String(form.get(name) ?? '').trim();
-            const content: Content = { slug: value('slug'), title: value('title'), locale: value('locale') as Locale };
+            const content: Content = { ...(loaded.slug?{slug:loaded.slug}:{}), title: value('title'), locale: value('locale') as Locale };
             if (kind === 'guide')
                 Object.assign(content, {
                     level: value('level'), cycleId: value('cycleId') || null, sources: value('sources').split('\n').map(x => x.trim()).filter(Boolean),
@@ -99,20 +102,17 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
                 return;
             }
             void act(async () => {
-                await api(action === 'publish' ? '/admin/' + (kind === 'guide' ? 'guides' : 'help') : '/admin/content/draft', {
-                    method: action === 'publish' ? 'POST' : 'PUT', body: JSON.stringify(action === 'publish' ? content : { kind, content })
-                });
-                router.replace(`${base}/${content.slug}~${content.locale}`);
+                const result=await api<{slug:string;locale:Locale}>(action==='publish'?'/admin/'+(kind==='guide'?'guides':'help'):loaded.slug?'/admin/content/draft':'/admin/content/drafts',{method:action==='publish'||!loaded.slug?'POST':'PUT',body:JSON.stringify(action==='publish'?content:{kind,content})});
+                router.replace(`${base}/${result.slug??loaded.slug}~${result.locale??content.locale}`);
             });
         }}>
     <fieldset disabled={!canEdit && !canPublish} className="grid gap-4"><div className="grid gap-3 sm:grid-cols-2">
-     <Label className="label">{a.slug}<Input name="slug" readOnly={!!loaded.slug} required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={loaded.slug}/></Label>
      <Label className="label">{workspaceMessages[locale].language}<FormSelect name="locale" defaultValue={loaded.locale ?? locale}><FormSelectOption value="en">English</FormSelectOption><FormSelectOption value="am">አማርኛ</FormSelectOption></FormSelect></Label>
     </div>
     <Label className="label">{a.title}<Input name="title" required minLength={3} maxLength={150} defaultValue={loaded.title}/></Label>
     {kind === 'guide' ? <>
      <Label className="label">{p.billing}<FormSelect name="level" defaultValue={loaded.level ?? 'free'}><FormSelectOption value="free">{p.free}</FormSelectOption><FormSelectOption value="premium">{p.premium}</FormSelectOption></FormSelect></Label>
-     <Label className="label">{workspaceMessages[locale].scholarshipCycleId}<Input name="cycleId" defaultValue={loaded.cycleId ?? ''} placeholder={workspaceMessages[locale].optional}/></Label>
+<div className="grid gap-2"><Label>{f.linkedScholarship}</Label><RecordPicker locale={locale} endpoint="/admin/scholarships/list" name="cycleId" emptyLabel={f.noScholarship} initial={loaded.cycleId?{id:loaded.cycleId,label:loaded.cycleTitle??f.linkedScholarship}:undefined}/></div>
      <Label className="label">{p.source}<Textarea name="sources" defaultValue={loaded.sources?.join('\n')} rows={2}/></Label>
      {Array.from({ length: steps }, (_, i) => <fieldset key={i} className="grid gap-3 rounded-xl bg-secondary/40 p-4">
       <legend className="font-semibold">{workspaceMessages[locale].step} {i + 1}</legend>

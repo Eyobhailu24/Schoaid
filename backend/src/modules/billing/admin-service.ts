@@ -4,12 +4,13 @@ import { z } from 'zod';
 import { db } from '../../db/client.ts';
 import { listPage,type ListQuery } from '../../routes/list.ts';
 export const planInput = z.object({ code: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/), name: z.string().trim().min(2).max(100), features: z.array(z.enum(['premium_guides', 'document_reviews', 'essay_reviews'])).max(3) });
+export const createPlanInput=planInput.omit({code:true});
 export type BillingCollection = 'plans' | 'prices' | 'adjustments' | 'reconciliation' | 'orders';
 function billingSource(kind: BillingCollection) {
     if (kind === 'plans')
         return sql `SELECT code AS id,code,name,ARRAY(SELECT feature_code FROM app.plan_features WHERE plan_code=code ORDER BY feature_code) AS features FROM app.plans`;
     if (kind === 'prices')
-        return sql `SELECT code AS id,code,plan_code AS "planCode",market,currency,provider,amount::text,months,provider_ref AS "providerRef",active FROM app.regional_prices`;
+        return sql `SELECT r.code AS id,r.code,p.name,p.name AS "planName",r.plan_code AS "planCode",r.market,r.currency,r.provider,r.amount::text,r.months,r.provider_ref AS "providerRef",r.active FROM app.regional_prices r JOIN app.plans p ON p.code=r.plan_code`;
     if (kind === 'adjustments')
         return sql `SELECT a.id,a.reference AS ref,a.kind,a.amount::text,a.currency,a.note,a.created_at AS "createdAt",u.name AS customer FROM app.payment_adjustments a JOIN public."user" u ON u.id=a.user_id`;
     if (kind === 'orders')
@@ -17,8 +18,8 @@ function billingSource(kind: BillingCollection) {
     return sql `SELECT r.id,o.order_ref AS ref,r.reason,r.status,r.resolution,r.created_at AS "createdAt" FROM app.payment_reconciliation r JOIN app.payment_orders o ON o.id=r.order_id`;
 }
 export function billingList(kind: BillingCollection, query: ListQuery) {
-    const sorts = kind === 'plans' ? ['name', 'code'] : kind === 'prices' ? ['code', 'market', 'currency', 'provider'] : kind === 'orders' ? ['ref'] : kind === 'adjustments' ? ['ref', 'kind', 'customer', 'currency', 'createdAt'] : ['ref', 'status', 'createdAt'];
-    const search = kind === 'plans' ? ['name', 'code'] : kind === 'prices' ? ['code', 'market', 'currency', 'provider'] : kind === 'orders' ? ['ref'] : kind === 'adjustments' ? ['ref', 'customer', 'note'] : ['ref', 'reason'];
+    const sorts = kind === 'plans' ? ['name', 'code'] : kind === 'prices' ? ['name', 'market', 'currency', 'provider', 'months'] : kind === 'orders' ? ['ref'] : kind === 'adjustments' ? ['ref', 'kind', 'customer', 'currency', 'createdAt'] : ['ref', 'status', 'createdAt'];
+    const search = kind === 'plans' ? ['name', 'code'] : kind === 'prices' ? ['name', 'market', 'currency', 'provider', 'months'] : kind === 'orders' ? ['ref'] : kind === 'adjustments' ? ['ref', 'customer', 'note'] : ['ref', 'reason'];
     return listPage(billingSource(kind), query, sorts, search, kind === 'reconciliation' ? 'status' : undefined);
 }
 export async function billingItem(kind: BillingCollection, id: string) { const [item] = (await db.execute(sql `SELECT * FROM (${billingSource(kind)}) records WHERE id::text=${id}`)).rows; if (!item)

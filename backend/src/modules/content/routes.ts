@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { createSlug } from '../../db/identifiers.ts';
+import { createContentDraft } from './schemas.ts';
 import { requireUser } from '../../middleware/session.ts';
 import { body,valid } from '../../routes/input.ts';
 import { listQuery } from '../../routes/list.ts';
@@ -8,6 +10,11 @@ import { archiveInput,contentDraft,contentQuery } from './schemas.ts';
 import { archiveContent,contentCatalog,deleteContent,readContent,saveContentDraft } from './service.ts';
 export const contentRoutes = new Hono();
 const route = registerRoute(contentRoutes);
+route({method:'post',path:'/admin/content/drafts',summary:'Create a content draft with an automatically generated URL name',input:createContentDraft,authenticated:true},async c=>{
+    const user=await requireUser(c,'staff.enter','catalog.edit_drafts'),input=await body(c,createContentDraft),slug=createSlug(input.content.title);
+    const data=input.kind==='guide'?{kind:'guide' as const,content:{...input.content,slug}}:{kind:'help' as const,content:{...input.content,slug}};
+    await saveContentDraft(data,user.id);return c.json({slug,locale:input.content.locale});
+});
 const historyQuery = listQuery.extend(archiveInput.shape);
 route({
     method: 'get', path: '/admin/content/history', summary: 'Search content revision history', query: historyQuery, authenticated: true

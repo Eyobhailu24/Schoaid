@@ -1,3 +1,4 @@
+import { createSlug } from '../../db/identifiers.ts';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { requireUser } from '../../middleware/session.ts';
@@ -24,5 +25,6 @@ route({
 }, async (c) => {
     const user = await requireUser(c, staff, 'catalog.publish');
     const input = await body(c, publishGuideInput);
-    return c.json({ revision: await publishGuide(input, user.id) });
+    const slug=input.slug??createSlug(input.title);
+    return c.json({ revision: await publishGuide({...input,slug}, user.id),slug,locale:input.locale });
 });

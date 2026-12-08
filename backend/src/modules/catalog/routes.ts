@@ -1,3 +1,5 @@
+import { createSlug } from '../../db/identifiers.ts';
+import { createListingInput } from './schemas.ts';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
@@ -71,10 +73,11 @@ route({
     return c.json(await listEditorial());
 });
 route({
-    method: 'post', path: '/admin/scholarships', summary: 'Create a scholarship draft', input: listingInput, authenticated: true
+    method: 'post', path: '/admin/scholarships', summary: 'Create a scholarship draft', input: createListingInput, authenticated: true
 }, async (c) => {
     const user = await requireUser(c, 'staff.enter', 'catalog.edit_drafts');
-    return c.json({ id: await saveDraft(await body(c, listingInput), user.id) });
+    const input=await body(c,createListingInput);
+    return c.json({ id: await saveDraft({...input,slug:createSlug(input.en.title)}, user.id) });
 });
 route({
     method: 'put', path: '/admin/scholarships/:id', summary: 'Edit a scholarship draft', input: listingInput, authenticated: true

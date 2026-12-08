@@ -1,4 +1,8 @@
 'use client';
+import { useMemo,useState } from 'react';
+import { locationOptions } from '@/features/account/location-options';
+import { formMessages } from '../form-messages';
+import { CountryMultiSelect } from './country-multi-select';
 
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -19,11 +23,11 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
   locale: Locale; item?: EditorialItem; prefill?: { title:string; officialUrl:string }; busy: boolean; onSave: (draft: DraftInput) => void; onClose: () => void;
 }) {
   const m = adminMessages[locale];
-  const ui = messages[locale];
+  const ui = messages[locale],f=formMessages[locale];
+  const countries=useMemo(()=>locationOptions(locale).countries,[locale]);
+  const [citizenships,setCitizenships]=useState(item?.eligibilityRules?.citizenships??[]);
   const fields = [
-    { key: 'slug', label: m.slug, required: true, fixed: true, pattern: '[a-z0-9]+(-[a-z0-9]+)*' },
     { key: 'providerName', label: m.provider, required: true, fixed: true },
-    { key: 'country', label: m.country, required: true, fixed: true, pattern: '[A-Z]{2}', placeholder: 'GB' },
     { key: 'cycle', label: m.cycle, required: true, fixed: true, placeholder: '2027/28' },
     { key: 'officialUrl', label: m.source, required: true, type: 'url' },
     { key: 'applicationUrl', label: m.application, type: 'url' },
@@ -42,12 +46,12 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
     });
     const amharic = copy('am');
     onSave({
-      slug: value('slug'), providerName: value('providerName'), country: value('country'), cycle: value('cycle'),
+      ...(item?{slug:item.slug}:{}),providerName:item?.providerName??value('providerName'),country:item?.country??value('country'),cycle:item?.cycle??value('cycle'),
       funding: value('funding') as Funding, degrees: form.getAll('degree') as Degree[],
       officialUrl: value('officialUrl'), applicationUrl: value('applicationUrl') || undefined,
       opensOn: value('opensOn') || undefined, deadline: value('deadline') || undefined,
       eligibilityRules:{
-        citizenships:value('citizenships').split(',').map(code=>code.trim().toUpperCase()).filter(Boolean),
+        citizenships,
         education:form.getAll('required-education').map(String),
         english:value('test')&&value('minimum')?{test:value('test'),score:Number(value('minimum'))}:undefined,
       },
@@ -58,12 +62,12 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
   return <Card asChild><form className="panel grid gap-5" onSubmit={submit}>
     <h2 className="text-xl font-semibold">{item ? m.edit : m.newDraft}</h2>
     <div className="grid gap-3 sm:grid-cols-2">
-      {fields.map(({ key, label, ...options }) => <Label className="label" key={key}>{label}
+      {fields.map(({ key, label, ...options }) => item&&'fixed' in options?<div className="grid gap-2" key={key}><p className="text-sm text-muted-foreground">{label}</p><p className="font-medium">{item[key]}</p></div>:<Label className="label" key={key}>{label}
         <Input className="field" name={key} defaultValue={item?.[key] ?? (key==='officialUrl' ? prefill?.officialUrl : '')} required={'required' in options}
           readOnly={Boolean(item && 'fixed' in options)} type={'type' in options ? options.type : 'text'}
-          pattern={'pattern' in options ? options.pattern : undefined}
           placeholder={'placeholder' in options ? options.placeholder : undefined} />
       </Label>)}
+      {item?<div className="grid gap-2"><p className="text-sm text-muted-foreground">{m.country}</p><p className="font-medium">{countries.find(country=>country.code===item.country)?.name??item.country}</p></div>:<Label className="label">{m.country}<FormSelect name="country" required defaultValue=""><FormSelectOption value="">{f.selectCountry}</FormSelectOption>{countries.map(country=><FormSelectOption key={country.code} value={country.code}>{country.name}</FormSelectOption>)}</FormSelect></Label>}
       <Label className="label">{m.funding}<FormSelect name="funding" defaultValue={item?.funding ?? 'unknown'} className="field">
         {funding.map((value) => <FormSelectOption key={value} value={value}>{ui[value]}</FormSelectOption>)}
       </FormSelect></Label>
@@ -76,7 +80,7 @@ export function DraftForm({ locale, item, prefill, busy, onSave, onClose }: {
     <Label className="flex items-center gap-2 text-sm"><Checkbox name="closed" defaultChecked={item?.closed} className="accent-brand" />{m.closed}</Label>
     <details className="rounded-xl border border-transparent p-3"><summary className="cursor-pointer font-semibold">{m.eligibility}</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <Label className="label">{locale==='am'?'የዜግነት መስፈርት':'Eligible citizenships'}<Input className="field" name="citizenships" placeholder="ET, KE" defaultValue={item?.eligibilityRules?.citizenships?.join(', ')}/></Label>
+        <div className="grid gap-2"><Label>{f.eligibleCitizenships}</Label><CountryMultiSelect locale={locale} options={countries} value={citizenships} onChange={setCitizenships}/></div>
         <Label className="label">{locale==='am'?'የፈተና ዓይነት':'Required English test'}<FormSelect name="test" className="field" defaultValue={item?.eligibilityRules?.english?.test??''}>
           <FormSelectOption value="">—</FormSelectOption>{['IELTS','TOEFL','DUOLINGO','PTE','CAMBRIDGE'].map(test=><FormSelectOption value={test} key={test}>{test}</FormSelectOption>)}
         </FormSelect></Label>

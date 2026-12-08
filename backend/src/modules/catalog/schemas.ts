@@ -11,7 +11,7 @@ const translation = z.object({
     fundingDetails: z.string().trim().min(2).max(1000),
     eligibility: z.string().trim().min(2).max(1600),
 });
-export const listingInput = z.object({
+const listingFields = z.object({
     slug: z.string().min(3).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     providerName: z.string().trim().min(2).max(160),
     country,
@@ -30,7 +30,10 @@ export const listingInput = z.object({
     }).optional(),
     en: translation,
     am: translation.optional(),
-}).refine((v) => !v.opensOn || !v.deadline || v.opensOn <= v.deadline, { message: 'The closing date must follow the opening date.' });
+});
+const validDates=(v:{opensOn?:string;deadline?:string})=>!v.opensOn||!v.deadline||v.opensOn<=v.deadline;
+export const listingInput=listingFields.refine(validDates,{message:'The closing date must follow the opening date.'});
+export const createListingInput=listingFields.omit({slug:true}).refine(validDates,{message:'The closing date must follow the opening date.'});
 export const filters = z.object({
     locale,
     q: z.string().trim().max(100).default(''),

@@ -1,27 +1,28 @@
 import { Hono } from 'hono';
+import { createCode } from '../../db/identifiers.ts';
 import { requireUser } from '../../middleware/session.ts';
 import { body,valid } from '../../routes/input.ts';
 import { listQuery } from '../../routes/list.ts';
 import { registerRoute } from '../../routes/register.ts';
 import { userId } from '../users/schemas.ts';
 import { listUsers,readUser } from '../users/service.ts';
-import { assignmentInput,roleCode,roleInput,templateInput } from './schemas.ts';
+import { assignmentInput,roleCode,roleInput,templateInput,createRoleInput,createTemplateInput } from './schemas.ts';
 import { accessCatalog,assignRole,deleteAccess,listAccess,saveRole,saveTemplate } from './service.ts';
 export const accessRoutes = new Hono();
 const route = registerRoute(accessRoutes);
 route({
-    method: 'post', path: '/admin/roles', summary: 'Create a custom role', input: roleInput, authenticated: true
+    method: 'post', path: '/admin/roles', summary: 'Create a custom role with an automatically generated identifier', input: createRoleInput, authenticated: true
 }, async (c) => {
-    const actor = await requireUser(c, 'staff.enter', 'roles.manage'), input = await body(c, roleInput);
-    await saveRole(input.code, input.name, input.permissions, actor.id, input.description, true);
-    return c.json({ id: input.code });
+    const actor = await requireUser(c, 'staff.enter', 'roles.manage'), input = await body(c, createRoleInput),code=createCode('role');
+    await saveRole(code, input.name, input.permissions, actor.id, input.description, true);
+    return c.json({ id: code });
 });
 route({
-    method: 'post', path: '/admin/templates', summary: 'Create a permission template', input: templateInput, authenticated: true
+    method: 'post', path: '/admin/templates', summary: 'Create a permission template with an automatically generated identifier', input: createTemplateInput, authenticated: true
 }, async (c) => {
-    const actor = await requireUser(c, 'staff.enter', 'roles.manage'), input = await body(c, templateInput);
-    await saveTemplate(input.code, input.name, input.description, input.permissions, actor.id, true);
-    return c.json({ id: input.code });
+    const actor = await requireUser(c, 'staff.enter', 'roles.manage'), input = await body(c, createTemplateInput),code=createCode('tpl');
+    await saveTemplate(code, input.name, input.description, input.permissions, actor.id, true);
+    return c.json({ id: code });
 });
 route({
     method: 'get', path: '/admin/access/users', summary: 'Search users for role assignment', query: listQuery, authenticated: true

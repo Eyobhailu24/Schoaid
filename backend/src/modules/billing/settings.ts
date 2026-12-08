@@ -4,12 +4,15 @@ import { z } from 'zod';
 import { db } from '../../db/client.ts';
 import { priceRef,stripeApi } from '../../integrations/stripe.ts';
 export const allowanceInput = z.object({ document: z.number().int().min(0).max(100), essay: z.number().int().min(0).max(100) });
-export const regionalPriceInput = z.object({
+const regionalPriceFields = z.object({
     planCode: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/).default('premium'),
     code: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/), market: z.string().regex(/^[A-Z]{2}$/).nullable(),
     currency: z.string().regex(/^[A-Z]{3}$/), provider: z.enum(['stripe', 'telebirr']), amount: z.number().int().positive().max(100000000),
     months: z.number().int().min(1).max(24), providerRef: z.string().regex(/^price_[A-Za-z0-9]+$/).nullable(), active: z.boolean(),
-}).refine(p => p.provider === 'stripe' ? !!p.providerRef : p.currency === 'ETB' && p.market === 'ET' && !p.providerRef, 'Choose a valid provider price.');
+});
+const validProviderPrice=(p:{provider:string;providerRef:string|null;currency:string;market:string|null})=>p.provider==='stripe'?!!p.providerRef:p.currency==='ETB'&&p.market==='ET'&&!p.providerRef;
+export const regionalPriceInput=regionalPriceFields.refine(validProviderPrice,'Choose a valid provider price.');
+export const createRegionalPriceInput=regionalPriceFields.omit({code:true}).refine(validProviderPrice,'Choose a valid provider price.');
 export async function reviewAllowances() {
     const [setting] = (await db.execute<{
         value: z.infer<typeof allowanceInput>;

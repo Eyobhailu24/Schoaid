@@ -13,11 +13,13 @@ import { useRouter } from 'next/navigation';
 import { useAdminMutation } from '../hooks/use-admin-mutation';
 import { adminUi } from '../ui-messages';
 import { ConfirmAction } from './confirm-action';
+import { BillingOfferForm } from './billing-offer-form';
 import { RecordPicker } from './record-picker';
 export type BillingItem = {
     id: string;
     code?: string;
     planCode?: string;
+    planName?:string;
     name?: string;
     features?: string[];
     market?: string | null;
@@ -41,30 +43,10 @@ export function BillingDetail({ locale, kind, item }: {
     item?: BillingItem;
 }) {
     const t = adminUi[locale], w = workspaceMessages[locale], write = useAdminMutation(), router = useRouter(), base = `/${locale}/admin/billing/${kind}`;
-    return <section className="grid gap-4"><Button asChild variant="ghost" className="justify-self-start"><Link href={base}>{t.back}</Link></Button><h1 className="text-3xl font-bold">{item?.name ?? item?.code ?? item?.ref ?? t.add + ' ' + t[kind]}</h1>
+    return <section className="grid gap-4"><Button asChild variant="ghost" className="justify-self-start"><Link href={base}>{t.back}</Link></Button><h1 className="text-3xl font-bold">{item?.name ?? item?.ref ?? t.add + ' ' + t[kind]}</h1>
   {write.error && <p role="alert" className="text-destructive">{write.error.message}</p>}{write.isSuccess && <p role="status" className="text-primary">{t.saved}</p>}
   <Card className="gap-4 p-6">
-   {kind === 'plans' || kind === 'prices' ? <form key={JSON.stringify(item)} className="grid gap-4 sm:grid-cols-2" onSubmit={event => {
-                event.preventDefault();
-                const data = new FormData(event.currentTarget), value = (key: string) => String(data.get(key) ?? '').trim();
-                const code = item?.code ?? value('code');
-                const input = kind === 'plans' ? { code, name: value('name'), features: data.getAll('features') } : {
-                    code, planCode: item?.planCode ?? value('planCode'), market: value('market') || null, currency: value('currency'), provider: value('provider'), amount: Number(value('amount')), months: Number(value('months')), providerRef: value('providerRef') || null, active: data.has('active')
-                };
-                write.mutate({ path: `/admin/billing/${kind}`, method: item ? 'PUT' : 'POST', value: input }, { onSuccess: () => { if (!item)
-                        router.replace(base + '/' + encodeURIComponent(code)); } });
-            }}>
-    <Label className="grid gap-2">{t.code}<Input name="code" required readOnly={!!item} defaultValue={item?.code} pattern="[a-z][a-z0-9_-]{1,39}"/></Label>
-    {kind === 'plans' ? <><Label className="grid gap-2">{t.name}<Input name="name" required minLength={2} maxLength={100} defaultValue={item?.name}/></Label><fieldset className="grid gap-3 sm:col-span-2"><legend className="mb-3 font-medium">{t.features}</legend>{['premium_guides', 'document_reviews', 'essay_reviews'].map(feature => <Label className="flex items-center gap-2" key={feature}><Checkbox name="features" value={feature} defaultChecked={item?.features?.includes(feature)}/>{feature === 'premium_guides' ? t.guides : feature === 'document_reviews' ? w.documents : w.essays}</Label>)}</fieldset></> : <>
-     <div className="grid gap-2"><Label>{t.plans}</Label>{item ? <Input readOnly value={item.planCode ?? 'premium'}/> : <RecordPicker locale={locale} endpoint="/admin/billing/plans/list" name="planCode" required initial={{ id: 'premium', label: 'Premium' }}/>}</div>
-     <Label className="grid gap-2">{t.market}<Input name="market" pattern="[A-Z]{2}" maxLength={2} defaultValue={item?.market ?? ''}/></Label>
-     <Label className="grid gap-2">{t.currency}<Input name="currency" required pattern="[A-Z]{3}" readOnly={!!item} defaultValue={item?.currency}/></Label>
-     <Label className="grid gap-2">{t.provider}<FormSelect name="provider" defaultValue={item?.provider ?? 'stripe'}><FormSelectOption value="stripe">Stripe</FormSelectOption><FormSelectOption value="telebirr">Telebirr</FormSelectOption></FormSelect></Label>
-     <Label className="grid gap-2">{w.amountInMinorUnits}<Input name="amount" type="number" min={1} max={100000000} required readOnly={!!item} defaultValue={item?.amount}/></Label><Label className="grid gap-2">{t.months}<Input name="months" type="number" min={1} max={24} required readOnly={!!item} defaultValue={item?.months ?? 1}/></Label>
-     <Label className="grid gap-2">{t.providerRef}<Input name="providerRef" readOnly={!!item} defaultValue={item?.providerRef ?? ''}/></Label><Label className="flex items-center gap-2"><Checkbox name="active" defaultChecked={item?.active ?? true}/>{t.active}</Label>
-    </>}
-    <div className="flex flex-wrap gap-2 sm:col-span-2"><Button disabled={write.isPending}>{t.save}</Button>{item && <ConfirmAction locale={locale} label={kind === 'prices' ? t.archive : t.delete} disabled={write.isPending} onConfirm={() => write.mutate({ path: `/admin/billing/${kind}/${encodeURIComponent(item.id)}`, method: 'DELETE' }, { onSuccess: () => router.replace(base) })}/>}</div>
-   </form> : kind === 'adjustments' ? !item ? <form className="grid gap-4" onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); write.mutate({ path: '/admin/billing/adjustments', method: 'POST', value: {
+   {kind==='plans'||kind==='prices'?<BillingOfferForm locale={locale} kind={kind} item={item}/> : kind === 'adjustments' ? !item ? <form className="grid gap-4" onSubmit={event => { event.preventDefault(); const data = new FormData(event.currentTarget); write.mutate({ path: '/admin/billing/adjustments', method: 'POST', value: {
                 orderId: data.get('orderId'), kind: data.get('kind'), reference: data.get('reference'), note: data.get('note'), confirmed: data.has('confirmed')
             } }, { onSuccess: () => router.replace(base) }); }}>
     <p className="text-sm text-muted-foreground">{w.useTheMerchantRecordForMoneyAlreadyReturnedOrReversedRecordingItR}</p><div className="grid gap-2"><Label>{w.payment}</Label><RecordPicker locale={locale} endpoint="/admin/billing/orders/list" name="orderId" required/></div>

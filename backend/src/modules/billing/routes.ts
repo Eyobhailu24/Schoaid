@@ -1,26 +1,27 @@
 import { Hono } from 'hono';
+import { createCode } from '../../db/identifiers.ts';
 import { z } from 'zod';
 import { requireUser } from '../../middleware/session.ts';
 import { body,valid } from '../../routes/input.ts';
 import { listQuery } from '../../routes/list.ts';
 import { registerRoute } from '../../routes/register.ts';
-import { billingItem,billingList,deleteBilling,planInput,savePlan,} from './admin-service.ts';
+import { billingItem,billingList,deleteBilling,planInput,savePlan,createPlanInput,} from './admin-service.ts';
 import { billingOperations,recordAdjustment,resolveReconciliation,} from './operations.ts';
 import { adjustment,id,orderInput,ownBilling,proofInput,reconciliation,staff,} from './schemas.ts';
 import { billingHistory,billingPlans,createOrder,reconcileTelebirr,submitProof,} from './service.ts';
-import { allowanceInput,productSettings,regionalPriceInput,saveAllowances,saveRegionalPrice,} from './settings.ts';
+import { allowanceInput,productSettings,regionalPriceInput,saveAllowances,saveRegionalPrice,createRegionalPriceInput,} from './settings.ts';
 export const billingRoutes = new Hono();
 const route = registerRoute(billingRoutes);
 route({
-    method: 'post', path: '/admin/billing/plans', summary: 'Create a plan', input: planInput, authenticated: true
+    method: 'post', path: '/admin/billing/plans', summary: 'Create a plan with an automatically generated identifier', input: createPlanInput, authenticated: true
 }, async (c) => {
     const actor = await requireUser(c, staff, 'billing.manage_plans');
-    return c.json(await savePlan(await body(c, planInput), actor.id, true));
+    return c.json(await savePlan({...await body(c, createPlanInput),code:createCode('plan')}, actor.id, true));
 });
 route({
-    method: 'post', path: '/admin/billing/prices', summary: 'Create a regional price', input: regionalPriceInput, authenticated: true
+    method: 'post', path: '/admin/billing/prices', summary: 'Create a regional price with an automatically generated identifier', input: createRegionalPriceInput, authenticated: true
 }, async (c) => {
-    const actor = await requireUser(c, staff, 'billing.manage_plans'), input = await body(c, regionalPriceInput);
+    const actor = await requireUser(c, staff, 'billing.manage_plans'), input = {...await body(c, createRegionalPriceInput),code:createCode('price')};
     await saveRegionalPrice(input, actor.id, true);
     return c.json({ id: input.code });
 });

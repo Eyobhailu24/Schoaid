@@ -30,10 +30,10 @@ export async function AdminListPage({ params, searchParams, resource }: PageProp
             title: t.users, path: 'accounts', endpoint: '/admin/users', permission: 'support', create: 'manageUsers', columns: ['name', 'email', 'status', 'createdAt'], statuses: ['active', 'suspended', 'deleted']
         },
         roles: {
-            title: t.roles, path: 'access/roles', endpoint: '/admin/roles', permission: 'roles', create: 'roles', columns: ['name', 'code', 'description']
+            title: t.roles, path: 'access/roles', endpoint: '/admin/roles', permission: 'roles', create: 'roles', columns: ['name', 'description']
         },
         templates: {
-            title: t.templates, path: 'access/templates', endpoint: '/admin/templates', permission: 'roles', create: 'roles', columns: ['name', 'code', 'description']
+            title: t.templates, path: 'access/templates', endpoint: '/admin/templates', permission: 'roles', create: 'roles', columns: ['name', 'description']
         },
         assignments: {
             title: t.assignments, path: 'access/assignments', endpoint: '/admin/access/users', permission: 'roles', columns: ['name', 'email', 'roles', 'status'], description: t.selectUser
@@ -69,10 +69,10 @@ export async function AdminListPage({ params, searchParams, resource }: PageProp
             title: t.resolved, path: 'reviews/completed', endpoint: '/admin/reviews/list?status=completed', permission: 'reviews', columns: ['student', 'kind', 'createdAt']
         },
         prices: {
-            title: t.prices, path: 'billing/prices', endpoint: '/admin/billing/prices/list', permission: 'plans', create: 'plans', columns: ['code', 'market', 'currency', 'provider', 'amount']
+            title: t.prices, path: 'billing/prices', endpoint: '/admin/billing/prices/list', permission: 'plans', create: 'plans', columns: ['name', 'market', 'currency', 'provider', 'amount', 'months']
         },
         plans: {
-            title: t.plans, path: 'billing/plans', endpoint: '/admin/billing/plans/list', permission: 'plans', create: 'plans', columns: ['name', 'code']
+            title: t.plans, path: 'billing/plans', endpoint: '/admin/billing/plans/list', permission: 'plans', create: 'plans', columns: ['name']
         },
         adjustments: {
             title: t.adjustments, path: 'billing/adjustments', endpoint: '/admin/billing/adjustments/list', permission: 'refunds', create: 'refunds', columns: ['ref', 'kind', 'customer', 'amount', 'currency', 'createdAt']

@@ -44,8 +44,11 @@ export async function readContent(kind: 'help' | 'guide', slug: string, locale: 
     const [draft] = (await db.execute<{
         input: Record<string, unknown>;
     }>(sql `SELECT input FROM app.content_drafts WHERE kind=${kind} AND slug=${slug} AND locale=${locale}`)).rows;
-    if (draft && !revision)
-        return { ...draft.input, state: 'draft' };
+    if (draft && !revision){
+        const cycleId=draft.input.cycleId;
+        const [cycle]=kind==='guide'&&typeof cycleId==='string'?(await db.execute<{title:string}>(sql`SELECT t.title||' · '||c.cycle_key AS title FROM app.scholarship_cycles c JOIN app.cycle_translations t ON t.cycle_id=c.id AND t.locale='en' WHERE c.id=${cycleId}`)).rows:[];
+        return { ...draft.input,cycleTitle:cycle?.title,state: 'draft' };
+    }
     if (kind === 'help') {
         const [article] = (await db.execute(sql `SELECT a.slug,r.locale,r.title,r.answer,r.keywords,r.state,r.revision FROM app.help_articles a
    JOIN app.help_article_revisions r ON r.article_id=a.id WHERE a.slug=${slug} AND r.locale=${locale}
@@ -56,7 +59,8 @@ export async function readContent(kind: 'help' | 'guide', slug: string, locale: 
     }
     const [guide] = (await db.execute<{
         id: string;
-    }>(sql `SELECT r.id,g.slug,g.access_level AS level,g.cycle_id AS "cycleId",r.locale,r.title,
+    }>(sql `SELECT r.id,g.slug,g.access_level AS level,g.cycle_id AS "cycleId",
+   (SELECT t.title||' · '||c.cycle_key FROM app.scholarship_cycles c JOIN app.cycle_translations t ON t.cycle_id=c.id AND t.locale='en' WHERE c.id=g.cycle_id) AS "cycleTitle",r.locale,r.title,
    r.source_urls AS sources,CASE WHEN g.archived THEN 'archived' ELSE r.state END AS state,r.revision
    FROM app.guides g JOIN app.guide_revisions r ON r.guide_id=g.id WHERE g.slug=${slug} AND r.locale=${locale}
    AND (${revision ?? null}::int IS NULL OR r.revision=${revision ?? null}) ORDER BY r.revision DESC LIMIT 1`)).rows;
@@ -70,6 +74,8 @@ export async function saveContentDraft(data: z.infer<typeof contentDraft>, actor
     const { kind, content } = data;
     await db.transaction(async (tx) => {
         await tx.execute(sql `SELECT pg_advisory_xact_lock(hashtextextended(${kind + ':' + content.slug},24))`);
+        if(kind==='guide'&&content.cycleId&&!(await tx.execute(sql`SELECT 1 FROM app.scholarship_cycles WHERE id=${content.cycleId}`)).rows.length)
+            throw new HTTPException(400,{message:'Choose an existing scholarship.'});
         await tx.execute(sql `INSERT INTO app.content_drafts(kind,slug,locale,input,actor_id)
    VALUES(${kind},${content.slug},${content.locale},${JSON.stringify(content)}::jsonb,${actor})
    ON CONFLICT(kind,slug,locale) DO UPDATE SET input=excluded.input,actor_id=excluded.actor_id,updated_at=now()`);

@@ -1,7 +1,7 @@
 export const adminMessages = {
   en: {
     newDraft: 'New draft', edit: 'Edit draft', save: 'Save draft', close: 'Cancel', published: 'Published',
-    draft: 'Draft', archived: 'Archived', slug: 'URL name', provider: 'Provider', country: 'Destination code',
+    draft: 'Draft', archived: 'Archived', slug: 'URL name', provider: 'Provider', country: 'Destination country',
     cycle: 'Cycle', funding: 'Funding', degree: 'Degree levels', source: 'Official source URL',
     application: 'Official application URL', opens: 'Opens on', deadline: 'Deadline',
     closed: 'The provider has closed this cycle', title: 'Title', summary: 'Summary', covers: 'What it covers',
@@ -15,7 +15,7 @@ export const adminMessages = {
   },
   am: {
     newDraft: 'አዲስ ረቂቅ', edit: 'ረቂቅ አርም', save: 'ረቂቅ አስቀምጥ', close: 'ሰርዝ', published: 'ታትሟል',
-    draft: 'ረቂቅ', archived: 'ተመዝግቧል', slug: 'የገጽ ስም', provider: 'ድጋፍ ሰጪ', country: 'የመዳረሻ ኮድ',
+    draft: 'ረቂቅ', archived: 'ተመዝግቧል', slug: 'የገጽ ስም', provider: 'ድጋፍ ሰጪ', country: 'የመዳረሻ አገር',
     cycle: 'ዙር', funding: 'የገንዘብ ድጋፍ', degree: 'የትምህርት ደረጃ', source: 'ኦፊሴላዊ ምንጭ',
     application: 'ኦፊሴላዊ ማመልከቻ', opens: 'የሚከፈትበት ቀን', deadline: 'የመዝጊያ ቀን',
     closed: 'ይህ ዙር ተዘግቷል', title: 'ርዕስ', summary: 'ማጠቃለያ', covers: 'የሚሸፍነው ወጪ',

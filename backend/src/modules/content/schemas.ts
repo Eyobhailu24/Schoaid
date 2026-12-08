@@ -15,6 +15,10 @@ export const guideInput = z.object({
 export const contentDraft = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('help'), content: helpInput }), z.object({ kind: z.literal('guide'), content: guideInput }),
 ]);
+export const createContentDraft=z.discriminatedUnion('kind',[
+    z.object({kind:z.literal('help'),content:helpInput.omit({slug:true})}),
+    z.object({kind:z.literal('guide'),content:guideInput.omit({slug:true})}),
+]);
 export const contentQuery = z.object({
     kind: z.enum(['guide', 'help']), slug: z.string().min(2).max(120), locale: z.enum(['en', 'am']), revision: z.coerce.number().int().positive().optional()
 });
