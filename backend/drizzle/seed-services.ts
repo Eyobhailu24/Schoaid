@@ -1,3 +1,4 @@
+import { seedPlatformGuidance } from '../src/modules/knowledge/seed.ts';
 import { starterHelp } from './starter-help.ts';
 import { sql } from 'drizzle-orm';
 import { starterCatalog } from './starter-catalog.ts';
@@ -32,6 +33,7 @@ const guides = [
 ] satisfies Parameters<typeof publishGuide>[0][];
 
 try {
+  await seedPlatformGuidance();
   await seedDiscoverySources();
   for (const [slug,title,answer,keywords,amTitle,amAnswer,amKeywords] of starterHelp) {
     await publishHelp({slug,title,answer,keywords,locale:'en'},undefined,true);

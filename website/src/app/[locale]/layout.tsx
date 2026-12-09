@@ -7,6 +7,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { messages, locales, type Locale } from '@/i18n/messages';
 import { QueryProvider } from '@/lib/query/provider';
 import { SiteHeader } from '@/components/site-header';
+import { AssistantProvider } from '@/features/help/components/assistant-provider';
 import '@/styles/globals.css';
 import { siteOrigin, supportEmail } from '@/lib/site';
 import { siteMessages } from '@/i18n/site';
@@ -24,10 +25,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return <html lang={locale} suppressHydrationWarning><body className="min-h-dvh">
     <ThemeProvider><NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="Africa/Addis_Ababa">
       <QueryProvider>
+       <AssistantProvider locale={locale}>
         <a href="#main-content" className="skip-link">{siteMessages[locale].skip}</a>
         <SiteHeader locale={locale} />
         <div id="main-content" tabIndex={-1} className="min-h-[70dvh]">{children}</div>
         <SiteFooter locale={locale} email={supportEmail} year={new Intl.DateTimeFormat(locale === 'am' ? 'am-ET' : 'en', { year: 'numeric', timeZone: 'UTC' }).format(new Date())}/>
+       </AssistantProvider>
       </QueryProvider>
     </NextIntlClientProvider></ThemeProvider>
   </body></html>;

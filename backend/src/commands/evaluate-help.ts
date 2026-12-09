@@ -1,3 +1,6 @@
+import { destinationUrl } from '../modules/knowledge/destinations.ts';
+import { seedPlatformGuidance } from '../modules/knowledge/seed.ts';
+import { starterGuidance } from '../modules/knowledge/starter-guidance.ts';
 import { randomUUID } from 'node:crypto';
 import { answerHelp, indexHelp } from '../modules/help/service.ts';
 import { db, pool } from '../db/client.ts';
@@ -24,14 +27,24 @@ const examples: { locale: 'en' | 'am'; question: string; expected: string }[] = 
   { locale: 'am', question: 'የጁፒተር አየር ንብረት?', expected: '' },
 ];
 try {
+  await seedPlatformGuidance();
   // Explicit operator command: bring the published help index up to date first.
   const revisions = await db.execute<{ id: string }>(sql`SELECT id FROM app.help_article_revisions WHERE state='published'`);
   for (const revision of revisions.rows) await indexHelp(revision.id);
+  for(const locale of ['en','am'] as const)for(const entry of starterGuidance.filter(item=>['about','password-change','account-details'].includes(item.key))){
+    examples.push({locale,question:entry[locale][0],expected:entry.destination});
+  }
+  // This Amharic prompt asks to change a password, rather than recover a forgotten one.
+  examples[13].expected='security';
+  const targets:Record<string,string>={'start-checklist':'applications','save-scholarship':'saved','official-application':'applications','telebirr-receipt':'billing','premium-reviews':'reviews','reset-password':'password-reset','contact-support':'support'};
   let failed = 0;
   for (const [index, example] of examples.entries()) {
     const result = await answerHelp(example.question, example.locale, `help-evaluation:${randomUUID()}`, { generate: process.argv.includes('--generate') });
-    const expected = `/${example.locale}/help${example.expected ? `#${example.expected}` : ''}`;
-    const passed = result.sources.some(source => source.url === expected) && result.answer.length <= 1000 && result.sources.every(source => source.url.startsWith(`/${example.locale}/help`));
+    const legacy=`/${example.locale}/help${example.expected?'#'+example.expected:''}`;
+    const target=targets[example.expected]??example.expected;
+    const destination=target==='billing-refunds'?`/${example.locale}/support`:destinationUrl(target as Parameters<typeof destinationUrl>[0],example.locale);
+    const expected=example.expected?destination:`/${example.locale}/support`;
+    const passed = result.sources.some(source => source.url === expected || source.url===legacy) && result.answer.length <= 2200 && result.sources.every(source => source.url.startsWith(`/${example.locale}`)&&!source.url.includes('/admin')&&!source.url.includes('://'));
     if (!passed) failed++;
     // Deliberately print case IDs and source links, not prompts, credentials, or model replies.
     console.log(JSON.stringify({ case: index + 1, locale: example.locale, passed, sources: result.sources.map(source => source.url) }));

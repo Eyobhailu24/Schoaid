@@ -19,6 +19,7 @@ const migrations = [
     ['0007_admin_management', './0007_admin_management.sql'],
     ['0008_admin_plan_prices', './0008_admin_plan_prices.sql'],
     ['0009_knowledge_automation', './0009_knowledge_automation.sql'],
+    ['0010_platform_guidance', './0010_platform_guidance.sql'],
 ] as const;
 try {
     await db.transaction(async (tx) => {

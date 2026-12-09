@@ -4,6 +4,8 @@ import { createHmac } from 'node:crypto';
 import { db } from '../../db/client.ts';
 import { generateHelp } from '../../integrations/xkiro.ts';
 import { knowledgeSettings } from '../knowledge/settings.ts';
+import { cleanHelpText,currentHelpFacts,helpSource,retrieveHelp,type HelpContext } from './retrieval.ts';
+import { destination,destinationLabel,destinationUrl,type Viewer } from '../knowledge/destinations.ts';
 type Article = {
     slug: string;
     title: string;
@@ -17,8 +19,6 @@ type Input = {
     answer: string;
     keywords: string;
 };
-const stopWords = new Set(['a', 'an', 'about', 'am', 'are', 'as', 'at', 'and', 'be', 'can', 'could', 'do', 'does', 'for', 'from', 'has', 'have', 'how', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or', 'our', 'should', 'that', 'the', 'this', 'to', 'was', 'we', 'what', 'when', 'where', 'which', 'who', 'why', 'will', 'with', 'would', 'you', 'your',
-    'እንዴት', 'የት', 'ምን', 'ነው', 'አለ', 'እና', 'እፈልጋለሁ']);
 export async function helpArticles(locale: string) {
     return (await db.execute<Article>(sql `
     SELECT a.slug,r.title,r.answer,r.locale FROM app.help_articles a JOIN app.help_article_revisions r ON a.id = r.article_id
@@ -62,40 +62,24 @@ async function budget(key: string, limits: number, seconds: number) {
   `)).rows;
     return bucket.hits <= limits;
 }
-export async function answerHelp(raw: string, locale: 'en' | 'am', visitor: string, options: {
-    generate?: boolean;
-    diagnostics?: boolean;
-} = {}) {
-    const digest = createHmac('sha256', process.env.BETTER_AUTH_SECRET || 'development').update(visitor).digest('hex');
-    if (!await budget(`visitor:${digest}`, 10, 60))
-        throw new HTTPException(429, { message: 'Try again in a minute.' });
-    const question = raw.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, '[email removed]').replace(/\b\d{7,}\b/g, '[number removed]');
-    const words = [...new Set(question.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [])]
-        .filter((word) => !stopWords.has(word) && !['email', 'removed', 'number'].includes(word)).slice(0, 16);
-    const ranked = words.length ? (await db.execute<Article>(sql `
-    SELECT a.slug,ch.title,ch.passage AS answer,ch.locale
-    FROM app.help_chunks ch JOIN app.help_article_revisions r ON r.id=ch.revision_id JOIN app.help_articles a ON a.id=r.article_id
-    CROSS JOIN LATERAL (SELECT to_tsquery('simple', ${words.join(' | ')}) AS query) q
-    WHERE r.state='published' AND r.locale=${locale}
-      AND to_tsvector('simple',ch.title || ' ' || ch.keywords || ' ' || ch.passage) @@ q.query
-    ORDER BY ts_rank(to_tsvector('simple',ch.title || ' ' || ch.keywords || ' ' || ch.passage),q.query) DESC,a.slug
-    LIMIT 4
-  `)).rows : [];
-    const source = (entry: Article) => ({ title: entry.title, url: `/${locale}/help#${entry.slug}` });
-    const diagnostic=options.diagnostics?{passages:ranked.map(entry=>({...source(entry),text:entry.answer}))}:{};
-    if (!ranked.length)
-        return {
-            ...diagnostic,mode:'no-match',
-            answer: locale === 'am' ? 'ለዚህ ጥያቄ መልስ አላገኘሁም። የእርዳታ ገጹን ይመልከቱ።' : 'I couldn’t find that in the Schoaid help articles.',
-            sources: [{ title: locale === 'am' ? 'እርዳታ' : 'Help', url: `/${locale}/help` }],
-        };
-    const settings=await knowledgeSettings();
-    const reply = options.generate !== false && settings.generationEnabled && process.env.XKIRO_API_KEY?.trim() && await budget('provider:day', settings.dailyLimit, 86400)
-        ? await generateHelp(question, locale, ranked.map((entry) => ({ title: entry.title, text: entry.answer.slice(0, 1200) }))).catch(() => null)
-        : null;
-    if (reply)
-        return { ...diagnostic,mode:'generated',answer: reply.answer, sources: [...new Set(reply.citations)].map((index) => source(ranked[index - 1])) };
-    return { ...diagnostic,mode:'fallback',answer: ranked[0].answer, sources: [source(ranked[0])] };
+export async function answerHelp(raw:string,locale:'en'|'am',visitor:string,options:{generate?:boolean;diagnostics?:boolean;context?:HelpContext;viewer?:Viewer}={}) {
+ const digest=createHmac('sha256',process.env.BETTER_AUTH_SECRET||'development').update(visitor).digest('hex');
+ if(!await budget(`visitor:${digest}`,10,60))throw new HTTPException(429,{message:locale==='am'?'\u1260\u12a0\u1295\u12f5 \u12f0\u1242\u1243 \u12a5\u1295\u12f0\u1308\u1293 \u12ed\u121e\u12ad\u1229\u1362':'Please try again in a minute.'});
+ const question=cleanHelpText(raw),viewer=options.viewer??'guest';
+ const context:HelpContext={...options.context,history:options.context?.history?.slice(-8).map(entry=>({...entry,text:cleanHelpText(entry.text)}))};
+ const ranked=await retrieveHelp(question,locale,context);
+ const source=(entry:typeof ranked[number])=>helpSource(entry,locale,viewer);
+ const diagnostic=options.diagnostics?{passages:ranked.map(entry=>({...source(entry),kind:entry.kind,text:entry.answer}))}:{};
+ if(!ranked.length)return {...diagnostic,mode:'no-match',answer:locale==='am'?'\u12ed\u1205\u1295 \u1308\u1293 \u121b\u1228\u130b\u1308\u1325 \u12a0\u120d\u127b\u120d\u12a9\u121d\u1362 \u1235\u1208 Schoaid \u12a0\u1320\u1243\u1240\u121d \u1218\u1320\u12e8\u1245 \u12ed\u127d\u120b\u1209\u1362 \u12e8\u1275\u129b\u12cd \u12f0\u1228\u1303 \u120b\u12ed \u12a5\u1295\u12f0\u1270\u1278\u1308\u1229 \u12ed\u1295\u1308\u1229\u129d\u1363 \u12c8\u12ed\u121d \u12f5\u130b\u134d \u12eb\u1290\u130b\u130d\u1229\u1362':"I?m not sure about that yet. I can help you use Schoaid. Tell me which page or step you are stuck on, or contact Support.",sources:[{title:locale==='am'?'\u12f5\u130b\u134d':'Contact Support',url:destinationUrl('support',locale)}],actions:[]};
+ const facts=await currentHelpFacts(ranked[0].topic,locale);
+ const evidence=ranked.map((entry,index)=>({title:entry.title,text:entry.answer.slice(0,1800)+(index===0&&facts?'\n'+facts:'')}));
+ const settings=await knowledgeSettings();
+ const reply=options.generate!==false&&settings.generationEnabled&&process.env.XKIRO_API_KEY?.trim()&&await budget('provider:day',settings.dailyLimit,86400)
+  ?await generateHelp(question,locale,evidence,context).catch(()=>null):null;
+ const selected=reply?[...new Set(reply.citations)].map(index=>ranked[index-1]):[ranked[0]];
+ const sources=selected.map(source).filter((entry,index,all)=>all.findIndex(other=>other.url===entry.url)===index);
+ const actions=selected.map(entry=>{const key=destination.safeParse(entry.destination);return entry.kind==='platform'&&key.success?{title:destinationLabel(key.data,locale),url:destinationUrl(key.data,locale,viewer)}:source(entry);}).filter((entry,index,all)=>all.findIndex(other=>other.url===entry.url)===index).slice(0,3);
+ return {...diagnostic,mode:reply?'generated':'fallback',answer:reply?reply.answer.replace(/https?:\/\/\S+|www\.\S+/gi,''):ranked[0].answer.slice(0,1600)+(facts?'\n\n'+facts:''),sources,actions};
 }
 export async function indexHelp(revisionId: string) {
     await db.transaction(async (tx) => {

@@ -14,6 +14,8 @@ import { OperationsOverview,type Overview } from './components/overview';
 import { KnowledgeSettings,AutomationSchedules } from './components/settings';
 import { KnowledgePlayground } from './components/playground';
 import { OperationCard,OperationFields } from './components/shared';
+import { assistantMessages } from '@/i18n/assistant';
+import { PlatformEditor,type PlatformEntry } from './components/platform-editor';
 export type Area='discovery'|'knowledge'|'automation';
 type Props={params:Promise<{locale:string;id?:string}>;searchParams?:Promise<Record<string,string|string[]|undefined>>;area:Area;view:string;detail?:boolean;create?:boolean};
 export async function OperationsPage({params,searchParams,area,view,detail=false,create=false}:Props) {
@@ -22,6 +24,11 @@ export async function OperationsPage({params,searchParams,area,view,detail=false
  if(area==='discovery'?!actor.catalog:!actor[area])notFound();
  async function read<T>(path:string){try{return await serverApi<T>(path,true);}catch(error){if(error instanceof ApiError&&error.status===404)notFound();throw error;}}
  const back=<Button asChild variant="ghost" className="mb-4 justify-self-start"><Link href={base}>{t.back}</Link></Button>;
+ if(area==='knowledge'&&view==='platform'&&(detail||create)){
+  if(create&&!actor.manageKnowledge)notFound();
+  const [item,destinations]=await Promise.all([create?undefined:read<PlatformEntry>('/admin/knowledge/platform/'+encodeURIComponent(id!)),read<string[]>('/admin/knowledge/platform/destinations')]);
+  return <PlatformEditor key={`${item?.id??'new'}-${item?.version??0}`} locale={locale} item={item} destinations={destinations}/>;
+ }
  if(create){if(area!=='discovery'||view!=='sources'||!actor.publish)notFound();return <>{back}<SourceDetail locale={locale}/></>;}
  if(detail){
   if(!id)notFound();const path=`/admin/${area}/${view}/${encodeURIComponent(id)}`;
@@ -41,9 +48,9 @@ export async function OperationsPage({params,searchParams,area,view,detail=false
  const raw=await searchParams??{},query=new URLSearchParams();
  for(const key of ['q','sort','direction','page','pageSize','status'])if(typeof raw[key]==='string')query.set(key,raw[key]);
  const endpoint=`/admin/${area}/${view}/list`,initial=await read<ListResult>(endpoint+(query.size?'?'+query:''));
- const keys=area==='knowledge'?['title','locale','revision','status','publishedAt']:area==='automation'?view==='tasks'?['kind','status','startedAt']:view==='jobs'?['kind','status','attempts','runAt','completedAt']:['kind','status','startedAt','completedAt']:view==='candidates'?['title','source','status','createdAt']:view==='sources'?['label','url','createdAt']:['startedAt','status','checked','errors'];
+ const keys=area==='knowledge'?view==='platform'?['title','locale','state','revision','updatedAt']:['title','locale','revision','status','publishedAt']:area==='automation'?view==='tasks'?['kind','status','startedAt']:view==='jobs'?['kind','status','attempts','runAt','completedAt']:['kind','status','startedAt','completedAt']:view==='candidates'?['title','source','status','createdAt']:view==='sources'?['label','url','createdAt']:['startedAt','status','checked','errors'];
  const columns:ListColumn[]=keys.map(key=>({key,label:t[key as keyof typeof t]??key,date:/At$/.test(key)}));
- const states=area==='knowledge'?['pending','indexing','indexed','outdated','failed']:view==='candidates'?['pending','accepted','dismissed']:view==='sources'?[]:view==='jobs'?['pending','running','retrying','failed','completed']:['running','failed','completed','interrupted'];
- const canCreate=area==='discovery'&&view==='sources'&&actor.publish;
- return <div className="grid gap-4">{area==='knowledge'&&actor.catalog&&actor.edit&&<Button asChild className="justify-self-end"><Link href={`/${locale}/admin/content/help/new`}>{t.addArticle}</Link></Button>}<ResourceList locale={locale} title={t[view as keyof typeof t]??view} endpoint={endpoint} initial={initial} initialQuery={query.toString()} basePath={base} create={canCreate} columns={columns} valueLabels={t} statuses={states.map(value=>({value,label:t[value as keyof typeof t]??value}))} description={area==='knowledge'?t.knowledgeHelp:area==='automation'?t.maintenanceHelp:undefined}/></div>;
+ const states=area==='knowledge'?view==='platform'?['draft','published','archived']:['pending','indexing','indexed','outdated','failed']:view==='candidates'?['pending','accepted','dismissed']:view==='sources'?[]:view==='jobs'?['pending','running','retrying','failed','completed']:['running','failed','completed','interrupted'];
+ const canCreate=area==='discovery'&&view==='sources'&&actor.publish||area==='knowledge'&&view==='platform'&&actor.manageKnowledge;
+ return <div className="grid gap-4">{area==='knowledge'&&view==='articles'&&actor.catalog&&actor.edit&&<Button asChild className="justify-self-end"><Link href={`/${locale}/admin/content/help/new`}>{t.addArticle}</Link></Button>}<ResourceList locale={locale} title={view==='platform'?assistantMessages[locale].platform:t[view as keyof typeof t]??view} endpoint={endpoint} initial={initial} initialQuery={query.toString()} basePath={base} create={canCreate} columns={columns} valueLabels={t} statuses={states.map(value=>({value,label:t[value as keyof typeof t]??value}))} description={area==='knowledge'?t.knowledgeHelp:area==='automation'?t.maintenanceHelp:undefined}/></div>;
 }

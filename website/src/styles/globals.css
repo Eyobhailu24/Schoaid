@@ -65,6 +65,7 @@ html { scroll-behavior:smooth; scroll-padding-top:90px; }
 body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); -webkit-font-smoothing:antialiased; }
 ::selection { background:var(--accent); color:var(--accent-foreground); }
 :focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+[data-slot="dropdown-menu-radio-item"]:focus-visible { outline:none; background:var(--accent); color:var(--accent-foreground); }
 @layer components {
  .shell { @apply w-full px-5 sm:px-9 lg:px-14 2xl:px-20; }
  .panel { @apply rounded-2xl border border-transparent bg-card p-5 text-card-foreground sm:p-6; box-shadow:var(--shadow); }

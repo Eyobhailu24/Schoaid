@@ -8,6 +8,8 @@ import { registerRoute } from '../../routes/register.ts';
 import { locale } from '../catalog/schemas.ts';
 import { chatInput,publishHelpInput,staff } from './schemas.ts';
 import { answerHelp,helpArticles,publishHelp } from './service.ts';
+import { sql } from 'drizzle-orm';
+import { db } from '../../db/client.ts';
 export const helpRoutes = new Hono();
 const route = registerRoute(helpRoutes);
 route({
@@ -16,7 +18,7 @@ route({
 route({
     method: 'post', path: '/help/chat', summary: 'Answer a platform help question', authenticated: false, input: chatInput
 }, async (c) => {
-    const { question, locale: language } = await body(c, chatInput);
+    const { question, locale: language,context } = await body(c, chatInput);
     let visitor = 'unknown';
     try {
         visitor = getConnInfo(c).remote.address || visitor;
@@ -25,7 +27,12 @@ route({
     if (process.env.TRUST_PROXY === 'true')
         visitor = c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim() || visitor;
     c.header('Cache-Control', 'no-store');
-    return c.json(await answerHelp(question, language, visitor));
+    let viewer:'guest'|'student'|'staff'='guest';
+    if(c.req.header('cookie')){
+      try{const user=await requireUser(c);const [row]=(await db.execute<{staff:boolean}>(sql`SELECT app.has_permission(${user.id},'staff.enter') AS staff`)).rows;viewer=row.staff?'staff':'student';}
+      catch(error){if(!(error instanceof Error&&'status' in error&&[401,403].includes(Number(error.status))))throw error;}
+    }
+    return c.json(await answerHelp(question, language, visitor,{context,viewer}));
 });
 route({
     method: 'post', path: '/admin/help', summary: 'Publish a help article revision', authenticated: true, input: publishHelpInput

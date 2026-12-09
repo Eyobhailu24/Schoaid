@@ -13,6 +13,7 @@ export function useSignOut(locale: Locale) {
       if (result.error) throw new Error('Sign-out failed.');
     },
     onSuccess: async () => {
+      window.dispatchEvent(new Event('schoaid:account-reset'));
       // Stop in-flight account requests before clearing private data on logout.
       await client.cancelQueries();
       client.clear();

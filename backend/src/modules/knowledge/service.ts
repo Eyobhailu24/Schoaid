@@ -6,7 +6,8 @@ import { articleRecords } from './repository.ts';
 import { knowledgeSettings } from './settings.ts';
 export async function knowledgeOverview() {
   const [worker,settings,counts]=await Promise.all([workerHealth(),knowledgeSettings(),db.execute(sql`WITH records AS (${articleRecords}) SELECT status,count(*)::int AS count FROM records GROUP BY status`)]);
-  return {worker,settings,counts:counts.rows,providerConfigured:Boolean(process.env.XKIRO_API_KEY?.trim()),retrieval:'postgresql-full-text'};
+  const [platform]=(await db.execute(sql`SELECT count(*)::int AS total,count(*) FILTER(WHERE published IS NOT NULL AND state<>'archived')::int AS published,count(*) FILTER(WHERE state='draft')::int AS draft,count(*) FILTER(WHERE state='archived')::int AS archived FROM app.platform_guidance`)).rows;
+  return {worker,settings,counts:counts.rows,platform,providerConfigured:Boolean(process.env.XKIRO_API_KEY?.trim()),retrieval:'postgresql-full-text'};
 }
 export async function reindexArticle(id:string,actor:string) {
   return db.transaction(async tx=>{
