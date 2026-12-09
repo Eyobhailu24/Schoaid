@@ -1,7 +1,9 @@
+import { PageNavigation } from '../components/ui/page-navigation';
+import { usePagedList } from '../lib/query/use-paged-list';
 import { workspaceMessages } from '../i18n/workspace';
 import { useState } from 'react';
 import { Text } from 'react-native';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery,useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { Action,Card,Field,Screen,Loading,useStyles } from '../components/ui/elements';
@@ -12,10 +14,11 @@ import type { Review } from '../lib/api/types';
 
 export default function ReviewsPage(){
  const styles=useStyles();const {locale,t}=useLocale();const user=auth.useSession().data?.user.id;const am=locale==='am';
+ const client=useQueryClient();
  const [kind,setKind]=useState<'document'|'essay'>('document'),[notes,setNotes]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const query=useQuery({queryKey:['account',user,'reviews'],queryFn:()=>api<Review[]>('/review-requests'),enabled:!!user});
- const billing=useQuery({queryKey:['account',user,'billing'],queryFn:()=>api<{access:{active:boolean}}>('/billing'),enabled:!!user});
- return <Screen>
+ const query=usePagedList<Review>(['account',user,'reviews'],'/review-requests',!!user);
+ const billing=useQuery({queryKey:['account',user,'billing'],queryFn:()=>api<{access:{active:boolean}}>('/billing?pageSize=1'),enabled:!!user});
+ return <Screen scrollKey={query.page}>
   {billing.data?.access.active&&<Card><Text style={styles.title}>{t.reviews}</Text>
    <Action label={workspaceMessages[locale].document} outline={kind!=='document'} onPress={()=>setKind('document')}/>
    <Action label={workspaceMessages[locale].essay} outline={kind!=='essay'} onPress={()=>setKind('essay')}/>
@@ -33,13 +36,13 @@ export default function ReviewsPage(){
      if(!response.ok)throw new Error(t.error);
      await api('/uploads/'+upload.id+'/finalize',{method:'POST'});
      await api('/review-requests',{method:'POST',body:JSON.stringify({kind,notes,fileId:upload.id})});
-     setNotes('');await query.refetch();setMessage(workspaceMessages[locale].submittedForReview);
+     setNotes('');await Promise.all([client.invalidateQueries({queryKey:['account',user,'reviews']}),client.invalidateQueries({queryKey:['account',user,'reviews-preview']})]);query.setPage(1);setMessage(workspaceMessages[locale].submittedForReview);
     }catch(e){setMessage(e instanceof Error?e.message:t.error);}finally{setBusy(false);}
    }}/>
   </Card>}
   {!!message&&<Text accessibilityRole="alert" style={styles.body}>{message}</Text>}
-  {query.isPending?<Loading/>:query.error?<Text style={styles.error}>{query.error.message}</Text>:query.data?.length?query.data.map(item=><Card key={item.id}>
+  {query.isPending?<Loading/>:query.error?<Text style={styles.error}>{query.error.message}</Text>:query.data?.items.length?query.data.items.map(item=><Card key={item.id}>
    <Text style={styles.label}>{item.kind} · {item.status}</Text>{item.feedback&&<Text style={styles.body}>{item.feedback}</Text>}
   </Card>):<Text style={styles.body}>{t.empty}</Text>}
- </Screen>;
+ <PageNavigation data={query.data} pending={query.isFetching} onPage={query.setPage}/></Screen>;
 }

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { requireUser } from '../../middleware/session.ts';
 import { body,valid } from '../../routes/input.ts';
 import { registerRoute } from '../../routes/register.ts';
+import { pageQuery, pageResponse } from '../../routes/pagination.ts';
 import { locale } from '../catalog/schemas.ts';
 import { chatInput,publishHelpInput,staff } from './schemas.ts';
 import { answerHelp,helpArticles,publishHelp } from './service.ts';
@@ -12,9 +13,10 @@ import { sql } from 'drizzle-orm';
 import { db } from '../../db/client.ts';
 export const helpRoutes = new Hono();
 const route = registerRoute(helpRoutes);
+const articlesPage = pageQuery.extend({ locale, article:z.string().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional() });
 route({
-    method: 'get', path: '/help/articles', summary: 'List published help articles', authenticated: false, query: z.object({ locale })
-}, async (c) => c.json(await helpArticles(valid(locale, c.req.query('locale')))));
+    method: 'get', path: '/help/articles', summary: 'List published help articles', authenticated: false, query: articlesPage, response:pageResponse
+}, async (c) => { const query = valid(articlesPage,c.req.query()); return c.json(await helpArticles(query.locale,query,query.article)); });
 route({
     method: 'post', path: '/help/chat', summary: 'Answer a platform help question', authenticated: false, input: chatInput
 }, async (c) => {

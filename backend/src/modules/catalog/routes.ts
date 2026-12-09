@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { requireUser } from '../../middleware/session.ts';
 import { body,valid } from '../../routes/input.ts';
 import { listQuery } from '../../routes/list.ts';
+import { pageResponse } from '../../routes/pagination.ts';
 import { registerRoute } from '../../routes/register.ts';
 import { listCatalog } from './admin-repository.ts';
 import { getPublished,listPublished,publicIndex } from './repository.ts';
@@ -43,7 +44,7 @@ route({
     return c.json({ restored: true });
 });
 route({
-    method: 'get', path: '/scholarships', summary: 'List published scholarships', query: filters
+    method: 'get', path: '/scholarships', summary: 'List published scholarships', query: filters, response:pageResponse
 }, async (c) => c.json(await listPublished(valid(filters, c.req.query()))));
 route({
     method: 'get', path: '/public-index', summary: 'List published scholarship identifiers for the website sitemap', query: z.object({ after: z.uuid().optional() })

@@ -12,14 +12,14 @@ export default function Opportunity(){
  const {id}=useLocalSearchParams<{id:string}>();const {locale,t}=useLocale();const session=auth.useSession();const user=session.data?.user.id;
  const client=useQueryClient();const [notice,setNotice]=useState('');
  const query=useQuery({queryKey:['scholarship',id,locale],queryFn:({signal})=>api<Listing>(`/scholarships/${id}?locale=${locale}`,{signal})});
- const saved=useQuery({queryKey:['account',user,'saved',locale],queryFn:({signal})=>api<Listing[]>(`/saved?locale=${locale}`,{signal}),enabled:!!user});
+ const saved=useQuery({queryKey:['account',user,'activity',id],queryFn:({signal})=>api<{saved:boolean;applicationId:string|null}>(`/scholarships/${id}/activity`,{signal}),enabled:!!user});
  const match=useQuery({queryKey:['account',user,'match',id],enabled:!!user,
   queryFn:()=>api<{fit:string;checks:{value:string;status:string;url:string}[]}>(`/scholarships/${id}/match?locale=${locale}`)});
- const isSaved=saved.data?.some(item=>item.id===id)??false;
- const action=useMutation({mutationFn:(type:'start'|'saved')=>type==='start'?api('/applications',{method:'POST',body:JSON.stringify({cycleId:id})}):
+ const isSaved=saved.data?.saved??false;
+ const action=useMutation({mutationFn:(type:'start'|'saved')=>type==='start'?api<{id:string}>('/applications',{method:'POST',body:JSON.stringify({cycleId:id})}):
   api(`/saved/${id}`,{method:'PUT',body:JSON.stringify({saved:!isSaved})}),onError:error=>setNotice(error.message),
-  onSuccess:async(_,type)=>{await client.invalidateQueries({queryKey:['account',user,type==='start'?'applications':'saved']});
-   if(type==='start')router.navigate('/applications');}});
+  onSuccess:async(result,type)=>{await client.invalidateQueries({queryKey:['account',user,'activity',id]}); await client.invalidateQueries({queryKey:['account',user,type==='start'?'applications':'saved']});
+   if(type==='start'&&result&&typeof result==='object'&&'id' in result)router.navigate({pathname:'/applications',params:{application:String(result.id)}});}});
  const item=query.data;
  if(query.isPending)return <Screen><Loading/></Screen>;
  if(!item)return <Screen><Action label={t.error} onPress={()=>void query.refetch()}/></Screen>;
@@ -34,7 +34,7 @@ export default function Opportunity(){
   </Card>}
   {notice&&<Text style={styles.error} accessibilityRole="alert">{notice}</Text>}
   <Action label={t.open} onPress={()=>void Linking.openURL(item.applicationUrl??item.officialUrl).catch(()=>setNotice(t.error))}/>
-  {user?<><Action label={isSaved?t.remove:t.save} disabled={action.isPending||saved.isPending} outline onPress={()=>action.mutate('saved')}/>
+  {user?<><Action label={isSaved?t.remove:t.save} disabled={action.isPending||saved.isPending||saved.isError} outline onPress={()=>action.mutate('saved')}/>
    <Action label={t.start} disabled={action.isPending} outline onPress={()=>action.mutate('start')}/></>:<Action label={t.signIn} outline onPress={()=>router.navigate('/account')}/>}
  </Screen>;
 }

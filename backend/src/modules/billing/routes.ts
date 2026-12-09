@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { requireUser } from '../../middleware/session.ts';
 import { body,valid } from '../../routes/input.ts';
 import { listQuery } from '../../routes/list.ts';
+import { pageQuery, pageResponse } from '../../routes/pagination.ts';
 import { registerRoute } from '../../routes/register.ts';
 import { billingItem,billingList,deleteBilling,planInput,savePlan,createPlanInput,} from './admin-service.ts';
 import { billingOperations,recordAdjustment,resolveReconciliation,} from './operations.ts';
@@ -89,10 +90,11 @@ route({
     method: 'get',
     path: '/billing',
     summary: 'Read your payments and access',
+    query:pageQuery, response:z.object({orders:pageResponse,access:z.unknown(),subscriptions:z.array(z.unknown())}),
     authenticated: true,
 }, async (c) => {
     const user = await requireUser(c, ownBilling);
-    return c.json(await billingHistory(user.id));
+    return c.json(await billingHistory(user.id, valid(pageQuery,c.req.query())));
 });
 route({
     method: 'post',

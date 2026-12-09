@@ -41,7 +41,8 @@ export const filters = z.object({
     degree: degree.optional(),
     country: country.optional(),
     status: z.enum(['open', 'upcoming', 'closed', 'check-source']).optional(),
-    page: z.coerce.number().int().min(1).max(200).default(1),
+    page: z.coerce.number().int().min(1).max(100000).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(12),
 });
 export type ListingInput = z.infer<typeof listingInput>;
 export type CatalogFilters = z.infer<typeof filters>;

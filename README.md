@@ -62,6 +62,12 @@ The mobile app shares saved scholarships, applications, guide access, and review
 
 The versioned API document is served at `/api/v1/openapi.json`. Private download URLs expire after one minute. The original campus image is a compressed WebP in `website/public/quad-hero.webp`.
 
+List endpoints `/api/v1/saved`, `/applications`, `/guides`, `/help/articles`, and `/review-requests` accept `page` (starting at 1) and `pageSize` (default 20, maximum 100). They return `{ items, total, page, pageSize, hasNext }`. `/api/v1/billing` accepts the same parameters and returns that envelope inside `orders`, alongside access and subscription information. Sorting includes a unique tie breaker. Website lists use URL-based page navigation; mobile lists request one bounded page at a time. Existing scholarship search remains at 12 records per page; admin lists retain their existing search/sort pagination. Small configuration catalogs and dashboard summaries remain separate from full collection listings.
+
+These collection responses replace the previous arrays, so deploy the backend, website and mobile client changes together. `/api/v1/scholarships/:id/activity` reads only the signed-in user's saved flag and application identifier for that scholarship. Application links use `?application=<id>` and article citations use `?article=<slug>` so records remain reachable beyond the first page. The guide sitemap reads every guide page in bounded batches.
+
+Website collections share numbered pagination with a highlighted current page and ellipses for long lists. Links preserve filters and search; scholarship navigation also preserves its section anchor. Scholarship responses include `total` and `pageSize` to support direct page selection, defaulting to 12 records with a maximum of 100 per request.
+
 
 ## Administration
 

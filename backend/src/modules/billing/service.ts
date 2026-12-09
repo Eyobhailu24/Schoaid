@@ -5,6 +5,7 @@ import { db } from '../../db/client.ts';
 import { stripePrice } from '../../integrations/stripe.ts';
 import { telebirrCheckout,telebirrDirectEnabled,telebirrStatus } from '../../integrations/telebirr.ts';
 import { currentAccess } from './access.ts';
+import { paginate, type PageQuery } from '../../routes/pagination.ts';
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 type Order = {
     id: string;
@@ -40,20 +41,20 @@ export async function billingPlans() {
         direct: Boolean(local && telebirrDirectEnabled()), manual: Boolean(local && manualRecipient()), recipient: manualRecipient()
     };
 }
-export async function billingHistory(user: string) {
+export async function billingHistory(user: string, query: PageQuery) {
     const [access, orders, subscriptions] = await Promise.all([
         currentAccess(user),
-        db.execute(sql `SELECT o.id,o.order_ref AS ref,o.status,o.expected_amount_minor::text AS amount,o.currency,
+        paginate(sql `SELECT o.id,o.order_ref AS ref,o.status,o.expected_amount_minor::text AS amount,o.currency,
       o.period_months AS months,(SELECT a.channel FROM app.payment_attempts a WHERE a.order_id=o.id ORDER BY a.created_at LIMIT 1) AS channel,o.expires_at AS "expiresAt",o.created_at AS "createdAt",
       p.status AS "proofStatus",p.review_reason AS "reviewReason"
       FROM app.payment_orders o LEFT JOIN LATERAL (
         SELECT status,review_reason FROM app.payment_proofs WHERE order_id=o.id ORDER BY created_at DESC LIMIT 1
-      ) p ON true WHERE o.customer_id=${user} ORDER BY o.created_at DESC LIMIT 40`),
+      ) p ON true WHERE o.customer_id=${user}`, query, sql`"createdAt" DESC, id`),
         db.execute(sql `SELECT status,"periodEnd" AS "endsAt","cancelAtPeriodEnd" AS "cancelAtEnd"
       FROM public.subscription WHERE "referenceId"=${user} AND plan LIKE 'premium%'
       AND status IN ('active','trialing','past_due','unpaid') ORDER BY "periodEnd" DESC LIMIT 4`),
     ]);
-    return { access, orders: orders.rows, subscriptions: subscriptions.rows };
+    return { access, orders, subscriptions: subscriptions.rows };
 }
 export async function createOrder(user: string, key: string, channel: 'manual' | 'direct', locale: 'en' | 'am', priceCode?: string) {
     const [selected] = priceCode ? (await db.execute<{

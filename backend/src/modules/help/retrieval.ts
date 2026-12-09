@@ -48,7 +48,7 @@ export async function retrieveHelp(question:string,locale:string,context:HelpCon
 }
 export function helpSource(entry:Passage,locale:string,viewer:Viewer){
  const key=destination.safeParse(entry.destination);
- return {title:entry.title,url:entry.kind==='platform'?destinationUrl(key.success?key.data:'help',locale,viewer):`/${locale}/help#${entry.slug}`};
+ return {title:entry.title,url:entry.kind==='platform'?destinationUrl(key.success?key.data:'help',locale,viewer):`/${locale}/help?article=${encodeURIComponent(entry.slug??'')}#${entry.slug}`};
 }
 export async function currentHelpFacts(topic:string|null,locale:'en'|'am'){
  if(topic==='registration'){

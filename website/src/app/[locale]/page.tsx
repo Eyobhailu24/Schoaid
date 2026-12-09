@@ -1,3 +1,4 @@
+import { PageNavigation } from '@/components/page-navigation';
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -42,15 +43,13 @@ export default async function Home({ params, searchParams }: {
     const flag = query[key];
     if (typeof flag === 'string' && (allowed as readonly string[]).includes(flag)) queryString.set(key, flag);
   }
-  const page = Math.min(200, Math.max(1, Number.parseInt(String(query.page), 10) || 1));
+  const page = Math.min(100000, Math.max(1, Number.parseInt(String(query.page), 10) || 1));
   queryString.set('page', String(page));
+  queryString.set('pageSize', '12');
   const catalog = await serverApi<CatalogPage>(`/scholarships?${queryString}`);
-  function pageHref(target: number) {
-    const next = new URLSearchParams(queryString);
-    next.delete('locale');
-    next.set('page', String(target));
-    return `/${locale}?${next}#scholarships`;
-  }
+  const navigationQuery = new URLSearchParams(queryString);
+  navigationQuery.delete('locale');
+  navigationQuery.delete('pageSize');
   return <main>
     <section className="home-hero">
       <div className="hero-arch" aria-hidden="true"/>
@@ -95,10 +94,7 @@ export default async function Home({ params, searchParams }: {
       {catalog.items.length ? <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {catalog.items.map((listing) => <ListingCard key={listing.id} listing={listing} locale={locale} />)}
       </div> : <Card asChild><p className="panel text-muted-foreground">{m.noResults}</p></Card>}
-      <nav className="mt-5 flex gap-2" aria-label={m.scholarships}>
-        {page > 1 && <Button variant="outline" asChild><Link href={pageHref(page - 1)}>{m.previous}</Link></Button>}
-        {catalog.hasNext && page < 200 && <Button variant="outline" asChild><Link href={pageHref(page + 1)}>{m.next}</Link></Button>}
-      </nav>
+      <PageNavigation data={catalog} locale={locale} path={`/${locale}`} query={navigationQuery.toString()} anchor="#scholarships"/>
     </section>
   </main>;
 }

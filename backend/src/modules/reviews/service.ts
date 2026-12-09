@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { db } from '../../db/client.ts';
+import { paginate, type PageQuery } from '../../routes/pagination.ts';
 import { reviewAllowances } from '../billing/settings.ts';
 import { requireFeature } from '../billing/access.ts';
 
@@ -27,12 +28,12 @@ export async function submitReview(user: string, kind: 'document' | 'essay', not
   });
 }
 
-export async function reviews(user?: string) {
-  return (await db.execute(sql`SELECT r.id,r.kind,r.notes,r.status,r.created_at AS "createdAt",r.assigned_to AS "assignedTo",
+export async function reviews(user: string | undefined, query: PageQuery) {
+  return paginate(sql`SELECT r.id,r.kind,r.notes,r.status,r.created_at AS "createdAt",r.assigned_to AS "assignedTo",
     feedback.body AS feedback,u.name AS student,
     (SELECT file_id FROM app.review_request_files WHERE request_id=r.id LIMIT 1) AS "fileId"
     FROM app.review_requests r JOIN public."user" u ON u.id=r.user_id LEFT JOIN app.review_feedback feedback ON feedback.request_id=r.id
-    WHERE (${user ?? null}::text IS NULL OR r.user_id=${user ?? null}) ORDER BY r.created_at DESC LIMIT 100`)).rows;
+    WHERE (${user ?? null}::text IS NULL OR r.user_id=${user ?? null})`, query, sql`"createdAt" DESC, id`);
 }
 
 export async function reviewFile(id: string, actor: string, staff: boolean) {

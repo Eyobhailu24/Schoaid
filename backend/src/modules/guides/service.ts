@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { db } from '../../db/client.ts';
 import { currentAccess } from '../billing/access.ts';
+import { paginate, type PageQuery } from '../../routes/pagination.ts';
 type GuideInput = {
     slug: string;
     locale: string;
@@ -17,11 +18,11 @@ type GuideInput = {
         url?: string;
     }[];
 };
-export async function listGuides(locale: string) {
-    return (await db.execute(sql `SELECT g.slug,g.access_level AS level,r.title,r.locale FROM app.guides g
+export async function listGuides(locale: string, query: PageQuery) {
+    return paginate(sql `SELECT g.slug,g.access_level AS level,r.title,r.locale FROM app.guides g
     JOIN LATERAL (SELECT title,locale FROM app.guide_revisions WHERE guide_id=g.id
       AND state='published' AND locale IN (${locale},'en') ORDER BY (locale=${locale}) DESC LIMIT 1) r ON true
-    WHERE NOT g.archived ORDER BY g.access_level,r.title LIMIT 100`)).rows;
+    WHERE NOT g.archived`, query, sql`level, title, slug`);
 }
 export async function readGuide(slug: string, locale: string, userId?: string) {
     const [guide] = (await db.execute<{

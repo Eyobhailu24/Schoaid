@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '../../db/client.ts';
 import type { CatalogFilters } from './schemas.ts';
+import { paginate, type PageQuery } from '../../routes/pagination.ts';
 
 export type Listing = {
   id: string; slug: string; title: string; summary: string; providerName: string;
@@ -44,20 +45,17 @@ function published(locale: string) {
 }
 
 export async function listPublished(filters: CatalogFilters) {
-  const pageSize = 12;
+  const pageSize = filters.pageSize;
   const search = `%${filters.q.replace(/[\\%_]/g, '\\$&')}%`;
-  const result = await db.execute<Listing>(sql`
+  return paginate<Listing>(sql`
     SELECT * FROM (${published(filters.locale)}) listing
     WHERE (${filters.q} = '' OR title ILIKE ${search} OR summary ILIKE ${search} OR "providerName" ILIKE ${search})
       AND (${filters.funding ?? null}::text IS NULL OR funding = ${filters.funding ?? null})
       AND (${filters.degree ?? null}::text IS NULL OR ${filters.degree ?? null} = ANY(degrees))
       AND (${filters.country ?? null}::text IS NULL OR country = ${filters.country ?? null})
       AND (${filters.status ?? null}::text IS NULL OR status = ${filters.status ?? null})
-    ORDER BY CASE status WHEN 'open' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'check-source' THEN 2 ELSE 3 END,
-      deadline NULLS LAST, published_at DESC, id
-    LIMIT ${pageSize + 1} OFFSET ${(filters.page - 1) * pageSize}
-  `);
-  return { items: result.rows.slice(0, pageSize), page: filters.page, hasNext: result.rows.length > pageSize };
+  `, {page:filters.page,pageSize}, sql`CASE status WHEN 'open' THEN 0 WHEN 'upcoming' THEN 1 WHEN 'check-source' THEN 2 ELSE 3 END,
+      deadline NULLS LAST, published_at DESC, id`);
 }
 
 export async function getPublished(id: string, locale: string) {
@@ -75,10 +73,10 @@ export async function publicIndex(after?: string) {
   return { items: rows.slice(0, 500), after: rows.length > 500 ? rows[499].id : null };
 }
 
-export async function listSaved(userId: string, locale: string) {
-  return (await db.execute<Listing>(sql`
-    SELECT listing.* FROM app.saved_scholarships saved
+export async function listSaved(userId: string, locale: string, query: PageQuery) {
+  return paginate<Listing & { savedAt: Date }>(sql`
+    SELECT listing.*, saved.saved_at AS "savedAt" FROM app.saved_scholarships saved
     JOIN (${published(locale)}) listing ON listing.id = saved.cycle_id
-    WHERE saved.user_id = ${userId} ORDER BY saved.saved_at DESC LIMIT 100
-  `)).rows;
+    WHERE saved.user_id = ${userId}
+  `, query, sql`"savedAt" DESC, id`);
 }

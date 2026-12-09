@@ -1,4 +1,5 @@
 'use client';
+import { PageNavigation } from '@/components/page-navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from "@/components/ui/card";
 import { FormSelect,FormSelectOption } from '@/components/ui/form-select';
@@ -8,18 +9,20 @@ import type { Locale } from '@/i18n/messages';
 import { portal } from '@/i18n/portal';
 import { api } from '@/lib/api/client';
 import { uploadPrivate } from '@/lib/api/upload';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery,useQueryClient } from '@tanstack/react-query';
 import { CreditCard,Receipt,Smartphone } from 'lucide-react';
 import { useRef,useState } from 'react';
 import { price,type Billing,type PaymentOrder,type Plans } from '../types';
-export function BillingPanel({ locale, plans, initial, returning }: {
+export function BillingPanel({ locale, plans, initial, returning, userId }: {
     locale: Locale;
+    userId: string;
     plans: Plans;
     initial: Billing;
     returning?: string;
 }) {
     const p = portal[locale];
-    const { data, refetch } = useQuery({ queryKey: ['billing'], queryFn: () => api<Billing>('/billing'), initialData: initial });
+    const client=useQueryClient();
+    const { data } = useQuery({ queryKey: ['billing',userId,initial.orders.page], queryFn: ({signal}) => api<Billing>('/billing?page='+initial.orders.page,{signal}), initialData: initial, staleTime:15000 });
     const [priceCode, setPriceCode] = useState('');
     const regional = plans.regional?.find(row => row.code === priceCode);
     const [manual, setManual] = useState<{
@@ -40,7 +43,7 @@ export function BillingPanel({ locale, plans, initial, returning }: {
         setFailed(false);
         try {
             await action();
-            await refetch();
+            await client.invalidateQueries({queryKey:['billing',userId]});
         }
         catch (error) {
             setFailed(true);
@@ -136,8 +139,8 @@ export function BillingPanel({ locale, plans, initial, returning }: {
     </form></Card>}
     <Card asChild><section className="panel grid gap-2">
       <h2 className="text-xl font-semibold">{locale === 'am' ? 'የክፍያ ታሪክ' : 'Payment history'}</h2>
-      {!data.orders.length && <p className="hint">{p.empty}</p>}
-      {data.orders.map(order => <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-transparent py-3">
+      {!data.orders.items.length && <p className="hint">{p.empty}</p>}
+      {data.orders.items.map(order => <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-transparent py-3">
         <div><p className="text-sm font-semibold">{price(Number(order.amount), order.currency, locale)} · {order.status === 'pending' ? (order.proofStatus?.replaceAll('_', ' ') ?? order.status) : order.status}</p>
           <p className="hint break-all">{order.ref}</p>
           {order.reviewReason && <p className="hint">{order.reviewReason}</p>}
@@ -145,6 +148,7 @@ export function BillingPanel({ locale, plans, initial, returning }: {
         {order.channel === 'manual' && order.status === 'pending' && new Date(order.expiresAt).getTime() > Date.now() &&
                 (!order.proofStatus || order.proofStatus === 'needs_new_proof') && <Button variant="outline" onClick={() => openProof(order)}>{p.manual}</Button>}
       </div>)}
+      <PageNavigation data={data.orders} locale={locale} path={`/${locale}/billing`} query={returning?new URLSearchParams({payment:returning}).toString():undefined}/>
     </section></Card>
   </div>;
 }

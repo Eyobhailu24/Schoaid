@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { createHmac } from 'node:crypto';
 import { db } from '../../db/client.ts';
+import { paginate, type PageQuery } from '../../routes/pagination.ts';
 import { generateHelp } from '../../integrations/xkiro.ts';
 import { knowledgeSettings } from '../knowledge/settings.ts';
 import { cleanHelpText,currentHelpFacts,helpSource,retrieveHelp,type HelpContext } from './retrieval.ts';
@@ -19,11 +20,11 @@ type Input = {
     answer: string;
     keywords: string;
 };
-export async function helpArticles(locale: string) {
-    return (await db.execute<Article>(sql `
+export async function helpArticles(locale: string, query: PageQuery, article?: string) {
+    return paginate<Article>(sql `
     SELECT a.slug,r.title,r.answer,r.locale FROM app.help_articles a JOIN app.help_article_revisions r ON a.id = r.article_id
-    WHERE r.state = 'published' AND r.locale = ${locale} ORDER BY a.slug LIMIT 100
-  `)).rows;
+    WHERE r.state = 'published' AND r.locale = ${locale} AND (${article ?? null}::text IS NULL OR a.slug=${article ?? null})
+  `, query, sql`slug`);
 }
 export async function publishHelp(input: Input, actor?: string, seedOnly = false) {
     await db.transaction(async (tx) => {

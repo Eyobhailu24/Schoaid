@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireUser } from '../../middleware/session.ts';
 import { body,valid } from '../../routes/input.ts';
 import { listQuery } from '../../routes/list.ts';
+import { pageQuery, pageResponse } from '../../routes/pagination.ts';
 import { registerRoute } from '../../routes/register.ts';
 import { privateDownload } from '../uploads/service.ts';
 import { deleteReview,listReviewers,listReviews,manageReview,readReview } from './admin-service.ts';
@@ -44,10 +45,10 @@ route({
     return c.json({ deleted: true });
 });
 route({
-    method: 'get', path: '/review-requests', summary: 'Read or submit your Premium reviews', authenticated: true
+    method: 'get', path: '/review-requests', summary: 'Read your Premium reviews', authenticated: true, query:pageQuery, response:pageResponse
 }, async (c) => {
     const user = await requireUser(c);
-    return c.json(await reviews(user.id));
+    return c.json(await reviews(user.id,valid(pageQuery,c.req.query())));
 });
 route({
     method: 'post', path: '/review-requests', summary: 'Read or submit your Premium reviews', authenticated: true, input: reviewInput
@@ -63,10 +64,10 @@ route({
     return c.json({ url: await privateDownload(await reviewFile(valid(id, c.req.param('id')), user.id, false)) });
 });
 route({
-    method: 'get', path: '/admin/reviews', summary: 'List the Premium review queue', authenticated: true
+    method: 'get', path: '/admin/reviews', summary: 'List the Premium review queue', authenticated: true, query:pageQuery, response:pageResponse
 }, async (c) => {
     await requireUser(c, staff, 'reviews.queue.read');
-    return c.json(await reviews());
+    return c.json(await reviews(undefined,valid(pageQuery,c.req.query())));
 });
 route({
     method: 'get', path: '/admin/reviews/:id/file', summary: 'Download a review file as staff', authenticated: true

@@ -21,11 +21,7 @@ export type Listing = {
     verifiedOn: string | null;
     status: ListingStatus;
 };
-export type CatalogPage = {
-    items: Listing[];
-    page: number;
-    hasNext: boolean;
-};
+export type CatalogPage = import('./pagination').Page<Listing>;
 export type Account = {
     image?: string | null;
     knowledge: boolean;

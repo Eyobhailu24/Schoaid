@@ -1,3 +1,4 @@
+import type { Page } from '../../lib/api/pagination';
 import { useTheme } from '../../theme/provider';
 import { useState } from 'react';
 import { router } from 'expo-router';
@@ -18,8 +19,8 @@ export default function Account(){
  const [signup,setSignup]=useState(false);const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [name,setName]=useState('');
  const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);
  const providers=useQuery({queryKey:['providers'],queryFn:({signal})=>api<{google:boolean;facebook:boolean;telegram:boolean;emailPassword:boolean;emailOtp:boolean}>('/auth-providers',{signal})});
- const billing=useQuery({queryKey:['account',user?.id,'billing'],queryFn:({signal})=>api<{access:{active:boolean}}>('/billing',{signal}),enabled:!!user});
- const reviews=useQuery({queryKey:['account',user?.id,'reviews'],queryFn:({signal})=>api<Review[]>('/review-requests',{signal}),enabled:!!user});
+ const billing=useQuery({queryKey:['account',user?.id,'billing'],queryFn:({signal})=>api<{access:{active:boolean}}>('/billing?pageSize=1',{signal}),enabled:!!user});
+ const reviews=useQuery({queryKey:['account',user?.id,'reviews-preview'],queryFn:({signal})=>api<Page<Review>>('/review-requests?pageSize=3',{signal}),enabled:!!user});
  async function sign(action:()=>Promise<{error?:{message?:string}|null}>){
   if(busy)return;setBusy(true);setNotice('');
   try{const result=await action();if(result.error)throw new Error(result.error.message??t.error);setPassword('');}
@@ -31,7 +32,7 @@ export default function Account(){
    <Card><Text style={styles.label}>{billing.data?.access.active?t.active:t.free}</Text>
     <Action label={t.signOut} outline disabled={busy} onPress={()=>void sign(async()=>{const result=await auth.signOut();if(!result.error)client.clear();return result;})}/>
    </Card>
-   {(reviews.data?.length??0)>0&&<Card><Text style={styles.label}>{t.reviews}</Text>{reviews.data?.map(review=><View key={review.id}><Text style={styles.accent}>{review.kind} · {review.status}</Text>{review.feedback&&<Text style={styles.body}>{review.feedback}</Text>}</View>)}</Card>}
+   {(reviews.data?.items.length??0)>0&&<Card><Text style={styles.label}>{t.reviews}</Text>{reviews.data?.items.map(review=><View key={review.id}><Text style={styles.accent}>{review.kind} · {review.status}</Text>{review.feedback&&<Text style={styles.body}>{review.feedback}</Text>}</View>)}<Action label={t.more} outline onPress={()=>router.push('/reviews')}/></Card>}
   </>:<Card>
    {providers.data?.emailPassword&&<>
     {signup&&<Field accessibilityLabel={t.name} placeholder={t.name} value={name} onChangeText={setName}/>}

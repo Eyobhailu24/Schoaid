@@ -5,6 +5,7 @@ import { requireLocale } from '@/i18n/locale';
 import { messages } from '@/i18n/messages';
 import { portal } from '@/i18n/portal';
 import { requireAccount,serverApi } from '@/lib/api/server';
+import type { Page } from '@/lib/api/pagination';
 import type { Application,Listing } from '@/lib/api/types';
 import { privateMetadata } from '@/lib/seo';
 import { ArrowUpRight,Bookmark,CircleHelp,ClipboardList,FileText,GraduationCap,UserRound,WalletCards } from 'lucide-react';
@@ -23,19 +24,19 @@ export default async function Dashboard({ params }: {
     if (account.staff)
         redirect(`/${locale}/admin`);
     const [saved, applications, billing] = await Promise.all([
-        serverApi<Listing[]>(`/saved?locale=${locale}`, true), serverApi<Application[]>(`/applications?locale=${locale}`, true),
+        serverApi<Page<Listing>>(`/saved?locale=${locale}&pageSize=1`, true), serverApi<Page<Application>>(`/applications?locale=${locale}&pageSize=3`, true),
         serverApi<{
             access: {
                 active: boolean;
             };
-        }>('/billing', true),
+        }>('/billing?pageSize=1', true),
     ]);
     const tiles = [
         {
-            label: m.saved, suffix: 'saved', Icon: Bookmark, count: saved.length
+            label: m.saved, suffix: 'saved', Icon: Bookmark, count: saved.total
         },
         {
-            label: m.applications, suffix: 'applications', Icon: ClipboardList, count: applications.length
+            label: m.applications, suffix: 'applications', Icon: ClipboardList, count: applications.total
         },
         { label: p.profile, suffix: 'profile', Icon: UserRound }, { label: p.reviews, suffix: 'reviews', Icon: FileText },
         { label: p.billing, suffix: 'billing', Icon: WalletCards }, { label: p.help, suffix: 'help', Icon: CircleHelp },
@@ -57,7 +58,7 @@ export default async function Dashboard({ params }: {
         <h2 className="text-xl font-semibold">{p.workspace}</h2>
         <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-brand">{billing.access.active ? p.active : p.free}</span>
       </div>
-      {applications.length ? <ul className="divide-y divide-line">{applications.slice(0, 3).map((application) => <li key={application.id}><Link className="flex items-center justify-between gap-3 py-3 font-medium hover:text-brand" href={`/${locale}/applications#${application.id}`}>{application.title}<span className="hint">
+      {applications.items.length ? <ul className="divide-y divide-line">{applications.items.slice(0, 3).map((application) => <li key={application.id}><Link className="flex items-center justify-between gap-3 py-3 font-medium hover:text-brand" href={`/${locale}/applications?application=${application.id}#${application.id}`}>{application.title}<span className="hint">
           {application.tasks.filter((task) => task.complete).length}/{application.tasks.length} {m.completed}</span></Link></li>)}</ul>
             : <Link className="inline-flex items-center gap-2 text-sm font-semibold text-brand" href={`/${locale}#scholarships`}><GraduationCap size={18} aria-hidden/>{p.nextStep}</Link>}
       <p className="mt-4 text-sm text-muted-foreground">{account.name}</p>

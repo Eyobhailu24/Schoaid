@@ -1,3 +1,4 @@
+import type { Page } from '@/lib/api/pagination';
 export type Plans = {
     stripe: {
         amount: number;
@@ -41,7 +42,7 @@ export type Billing = {
         active: boolean;
         endsAt: string | null;
     };
-    orders: PaymentOrder[];
+    orders: Page<PaymentOrder>;
     subscriptions: {
         status: string;
         endsAt: string | null;

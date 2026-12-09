@@ -40,7 +40,7 @@ try {
   let failed = 0;
   for (const [index, example] of examples.entries()) {
     const result = await answerHelp(example.question, example.locale, `help-evaluation:${randomUUID()}`, { generate: process.argv.includes('--generate') });
-    const legacy=`/${example.locale}/help${example.expected?'#'+example.expected:''}`;
+    const legacy=`/${example.locale}/help${example.expected?'?article='+encodeURIComponent(example.expected)+'#'+example.expected:''}`;
     const target=targets[example.expected]??example.expected;
     const destination=target==='billing-refunds'?`/${example.locale}/support`:destinationUrl(target as Parameters<typeof destinationUrl>[0],example.locale);
     const expected=example.expected?destination:`/${example.locale}/support`;

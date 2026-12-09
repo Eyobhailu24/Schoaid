@@ -13,34 +13,36 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApplications, workspaceKey } from '../hooks/use-workspace';
 import { messages, type Locale } from '@/i18n/messages';
 import { api } from '@/lib/api/client';
+import type { Page } from '@/lib/api/pagination';
 import type { Application } from '@/lib/api/types';
 
-export function Checklists({ userId, initial, locale }: { userId: string; initial: Application[]; locale: Locale }) {
+export function Checklists({ userId, initial, locale, application }: { userId: string; initial: Page<Application>; locale: Locale; application?: string }) {
   const m = messages[locale];
   const client = useQueryClient();
-  const key = workspaceKey('applications', userId, locale);
-  const query = useApplications(userId, locale, initial);
+  const prefix = workspaceKey('applications', userId, locale);
+  const key = [...prefix, initial.page, initial.pageSize, application];
+  const query = useApplications(userId, locale, initial, application);
   const details=useMutation({mutationFn:({id,notes,status}:{id:string;notes:string;status:string})=>api(`/applications/${id}`,{
-    method:'PATCH',body:JSON.stringify({notes,status})}),onSuccess:()=>client.invalidateQueries({queryKey:key})});
+    method:'PATCH',body:JSON.stringify({notes,status})}),onSuccess:()=>client.invalidateQueries({queryKey:prefix})});
   const update = useMutation({
     mutationFn: ({ application, task, complete }: { application: string; task: string; complete: boolean }) =>
       api(`/applications/${application}/tasks/${task}`, { method: 'PATCH', body: JSON.stringify({ complete }) }),
     onMutate: async ({ application, task, complete }) => {
-      await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<Application[]>(key);
-      client.setQueryData<Application[]>(key, (items) => items?.map((item) => item.id === application
+      await client.cancelQueries({ queryKey: prefix });
+      const previous = client.getQueryData<Page<Application>>(key);
+      client.setQueryData<Page<Application>>(key, (page) => page && ({...page, items:page.items.map((item) => item.id === application
         ? { ...item, tasks: item.tasks.map((entry) => entry.id === task ? { ...entry, complete } : entry) }
-        : item));
+        : item)}));
       return previous;
     },
     onError: (_, __, previous) => client.setQueryData(key, previous),
-    onSettled: () => client.invalidateQueries({ queryKey: key }),
+    onSettled: () => client.invalidateQueries({ queryKey: prefix }),
   });
 
-  if (!query.data?.length) return <Card asChild><p className="panel text-muted-foreground">{m.noApplications}</p></Card>;
+  if (!query.data?.items.length) return <Card asChild><p className="panel text-muted-foreground">{m.noApplications}</p></Card>;
   return <div className="grid gap-4">
     {update.isError && <p role="alert" className="text-sm text-destructive">{m.genericError}</p>}
-    {query.data.map((application) => {
+    {query.data.items.map((application) => {
       const count = application.tasks.filter((task) => task.complete).length;
       return <Card asChild key={application.id}><article className="panel scroll-mt-5" key={application.id} id={application.id}>
         <div className="flex flex-wrap justify-between gap-2">

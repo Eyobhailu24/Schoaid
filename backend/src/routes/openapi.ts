@@ -8,6 +8,7 @@ export type Description = {
     input?: z.ZodType;
     authenticated?: boolean;
     query?: z.ZodObject;
+    response?: z.ZodType;
 };
 export const endpoints: Description[] = [];
 export function openApi(c: Context) {
@@ -30,7 +31,7 @@ export function openApi(c: Context) {
                     required: true, content: { 'application/json': { schema: z.toJSONSchema(endpoint.input, { io: 'input' }) } },
                 } } : {}),
             responses: {
-                '200': { description: 'Success' },
+                '200': { description: 'Success', ...(endpoint.response ? {content:{'application/json':{schema:z.toJSONSchema(endpoint.response)}}} : {}) },
                 default: { description: 'Request failed', content: { 'application/json': { schema: {
                                 type: 'object', required: ['error'], properties: { error: { type: 'string' } },
                             } } } },

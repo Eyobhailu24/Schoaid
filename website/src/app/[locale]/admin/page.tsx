@@ -7,21 +7,23 @@ import { messages } from '@/i18n/messages';
 import { portal } from '@/i18n/portal';
 import { operationsMessages } from '@/i18n/operations';
 import { requireAccount, serverApi } from '@/lib/api/server';
+import type { Page } from '@/lib/api/pagination';
 
-type Item={status:string};
 export default async function AdminDashboard({params}:{params:Promise<{locale:string}>}) {
  const locale=requireLocale((await params).locale);
  const account=await requireAccount(locale,`/${locale}/admin`);
  const p=portal[locale],m=messages[locale],am=locale==='am';
- const [editorial,payments,reviews]=await Promise.all([
-   account.catalog?serverApi<{state:string}[]>('/admin/scholarships',true):[],
-   account.payments?serverApi<Item[]>('/admin/payments',true):[],
-   account.reviews?serverApi<Item[]>('/admin/reviews',true):[],
+ const total=async(path:string)=>(await serverApi<Pick<Page<unknown>,'total'>>(path+'&pageSize=1',true)).total;
+ const [editorial,payments,submittedReviews,inReviewReviews]=await Promise.all([
+   account.catalog?total('/admin/scholarships/list?status=draft'):0,
+   account.payments?total('/admin/payments/list?queue=review'):0,
+   account.reviews?total('/admin/reviews/list?status=submitted'):0,
+   account.reviews?total('/admin/reviews/list?status=in_review'):0,
  ]);
  const cards=[
-   {show:account.catalog,label:m.review,path:'catalog',Icon:NotebookTabs,count:editorial.filter(x=>x.state==='draft').length},
-   {show:account.payments,label:p.payments,path:'payments',Icon:WalletCards,count:payments.filter(x=>['submitted','needs_review','auto_check'].includes(x.status)).length},
-   {show:account.reviews,label:p.reviews,path:'reviews',Icon:Files,count:reviews.filter(x=>x.status!=='completed').length},
+   {show:account.catalog,label:m.review,path:'catalog',Icon:NotebookTabs,count:editorial},
+   {show:account.payments,label:p.payments,path:'payments',Icon:WalletCards,count:payments},
+   {show:account.reviews,label:p.reviews,path:'reviews',Icon:Files,count:submittedReviews+inReviewReviews},
    {show:account.roles,label:m.access,path:'access',Icon:ShieldCheck},
    {show:account.catalog,label:operationsMessages[locale].discovery,path:'discovery/candidates',Icon:NotebookTabs},
    {show:account.knowledge,label:operationsMessages[locale].knowledge,path:'knowledge/overview',Icon:NotebookTabs},

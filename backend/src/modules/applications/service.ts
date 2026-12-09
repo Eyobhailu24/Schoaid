@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { db } from '../../db/client.ts';
+import { paginate, type PageQuery } from '../../routes/pagination.ts';
 
 export async function startApplication(userId: string, cycleId: string, locale = 'en') {
   return db.transaction(async (tx) => {
@@ -32,9 +33,9 @@ export async function startApplication(userId: string, cycleId: string, locale =
   });
 }
 
-export async function listApplications(userId: string, locale: string) {
-  return (await db.execute(sql`
-    SELECT a.id, a.cycle_id AS "cycleId", a.status,a.notes,a.requirements_snapshot AS snapshot,a.guide_revision_id AS "guideRevisionId", t.title, c.official_url AS "officialUrl",
+export async function listApplications(userId: string, locale: string, query: PageQuery, applicationId?: string) {
+  return paginate(sql`
+    SELECT a.id, a.cycle_id AS "cycleId", a.status,a.notes,a.updated_at AS "updatedAt",a.requirements_snapshot AS snapshot,a.guide_revision_id AS "guideRevisionId", t.title, c.official_url AS "officialUrl",
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object('id', task.id, 'key', task.step_key, 'title', task.title,
           'complete', task.completed_at IS NOT NULL) ORDER BY task.step_key, task.id)
@@ -45,8 +46,16 @@ export async function listApplications(userId: string, locale: string) {
       SELECT title FROM app.cycle_translations WHERE cycle_id = c.id AND locale IN (${locale}, 'en')
       ORDER BY (locale = ${locale}) DESC LIMIT 1
     ) t ON true
-    WHERE a.user_id = ${userId} ORDER BY a.updated_at DESC LIMIT 100
+    WHERE a.user_id = ${userId} AND (${applicationId ?? null}::uuid IS NULL OR a.id=${applicationId ?? null}::uuid)
+  `, query, sql`"updatedAt" DESC, id`);
+}
+
+export async function scholarshipActivity(userId: string, cycleId: string) {
+  const [activity] = (await db.execute<{ saved: boolean; applicationId: string | null }>(sql`
+    SELECT EXISTS(SELECT 1 FROM app.saved_scholarships WHERE user_id=${userId} AND cycle_id=${cycleId}) AS saved,
+      (SELECT id FROM app.applications WHERE user_id=${userId} AND cycle_id=${cycleId}) AS "applicationId"
   `)).rows;
+  return activity;
 }
 
 export async function setTask(userId: string, applicationId: string, taskId: string, complete: boolean) {

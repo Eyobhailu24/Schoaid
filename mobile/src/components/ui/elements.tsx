@@ -1,5 +1,5 @@
 import { ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,TextInput,View,type TextInputProps } from 'react-native';
-import { useMemo,type ReactNode } from 'react';
+import { useEffect,useMemo,useRef,type ComponentRef,type ReactNode } from 'react';
 import { useColors } from '../../theme/provider';
 
 const createStyles=(colors:ReturnType<typeof useColors>)=>StyleSheet.create({
@@ -12,7 +12,11 @@ const createStyles=(colors:ReturnType<typeof useColors>)=>StyleSheet.create({
  outline:{backgroundColor:colors.surface,borderWidth:1,borderColor:colors.line},buttonText:{color:colors.onBrand,fontWeight:'700',fontSize:15},disabled:{opacity:.48},
 });
 export function useStyles(){const colors=useColors();return useMemo(()=>createStyles(colors),[colors]);}
-export function Screen({children}:{children:ReactNode}){const styles=useStyles();return <ScrollView style={styles.screen} contentContainerStyle={styles.stack} keyboardShouldPersistTaps="handled">{children}</ScrollView>;}
+export function Screen({children,scrollKey}:{children:ReactNode;scrollKey?:string|number}){
+ const styles=useStyles(),scroll=useRef<ComponentRef<typeof ScrollView>>(null);
+ useEffect(()=>{if(scrollKey!==undefined)scroll.current?.scrollTo({y:0,animated:false});},[scrollKey]);
+ return <ScrollView ref={scroll} style={styles.screen} contentContainerStyle={styles.stack} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+}
 export function Card({children}:{children:ReactNode}){const styles=useStyles();return <View style={styles.card}>{children}</View>;}
 export function Action({label,onPress,outline,disabled}:{label:string;onPress:()=>void;outline?:boolean;disabled?:boolean}){const styles=useStyles();
  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress}
