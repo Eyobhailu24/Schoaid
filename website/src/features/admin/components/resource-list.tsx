@@ -92,7 +92,7 @@ export function ResourceList({ locale, title, endpoint, columns, basePath, creat
    <div aria-busy={data.isFetching}><Table><TableHeader><TableRow>{columns.map(c => <TableHead key={c.key}>{c.label}</TableHead>)}</TableRow></TableHeader><TableBody>
     {data.data?.items.map(row => <TableRow key={row.id}>{columns.map((c, i) => <TableCell key={c.key}>{i === 0 && basePath ? <Link className="rounded font-medium text-primary underline-offset-4 hover:underline" href={itemQuery ? basePath + '?' + new URLSearchParams({ [itemQuery]: String(row.id) }) : basePath + '/' + encodeURIComponent(row.id) + detailQuery}>{value(row, c)}</Link> : value(row, c)}</TableCell>)}</TableRow>)}
    </TableBody></Table>{!data.data?.items.length && <p className="p-6 text-center text-muted-foreground" role="status">{data.isPending ? t.loading : t.empty}</p>}</div>
-   {data.data && <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-sm text-muted-foreground" role="status">{new Intl.NumberFormat(locale).format(data.data.total)} {t.results}</span><NumberedPagination locale={locale} page={data.data.page} pageCount={Math.ceil(data.data.total/data.data.pageSize)} disabled={data.isFetching} onPageChange={page => update({page:String(page)})}/></div>}
+   {data.data && <div className="flex justify-end"><NumberedPagination locale={locale} page={data.data.page} pageCount={Math.ceil(data.data.total/data.data.pageSize)} disabled={data.isFetching} onPageChange={page => update({page:String(page)})}/></div>}
   </Card>
  </section>;
 }

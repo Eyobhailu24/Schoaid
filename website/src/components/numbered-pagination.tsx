@@ -20,9 +20,13 @@ export function NumberedPagination({ locale, page, pageCount, disabled, href, on
       ? 'min-h-9 gap-1 rounded-md px-2 py-1 text-sm font-medium shadow-none [@media(pointer:coarse)]:min-h-11'
       : 'size-9 min-h-9 rounded-md border border-transparent p-0 text-sm font-medium tabular-nums shadow-none [@media(pointer:coarse)]:size-11';
     const styles = className + (active ? '' : ' text-foreground hover:border-input hover:bg-accent hover:text-accent-foreground');
-    if (href && !unavailable) return <Button asChild variant={active ? 'primary' : 'ghost'} className={styles}>
-      <Link href={href(target)} prefetch={false} rel={direction} aria-label={accessibleLabel} aria-current={active ? 'page' : undefined}>{label}</Link>
-    </Button>;
+    // Server-rendered navigation must never attach event handlers, including to disabled controls.
+    if (href) {
+      if (unavailable) return <Button variant={active ? 'primary' : 'ghost'} className={styles} disabled aria-label={accessibleLabel} aria-current={active ? 'page' : undefined}>{label}</Button>;
+      return <Button asChild variant={active ? 'primary' : 'ghost'} className={styles}>
+        <Link href={href(target)} prefetch={false} rel={direction} aria-label={accessibleLabel} aria-current={active ? 'page' : undefined}>{label}</Link>
+      </Button>;
+    }
     return <Button variant={active ? 'primary' : 'ghost'} className={styles} disabled={unavailable} aria-label={accessibleLabel} aria-current={active ? 'page' : undefined} onClick={() => { if(target !== page) onPageChange?.(target); }}>{label}</Button>;
   }
   return <Pagination aria-label={t.navigation} aria-busy={disabled || undefined}>
