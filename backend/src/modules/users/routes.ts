@@ -48,7 +48,7 @@ route({
 }, async (c) => {
     const user = await requireUser(c);
     return c.json({
-        id: user.id, name: user.name, email: user.email, ...await getCapabilities(user.id)
+        id: user.id, name: user.name, email: user.email, image: user.image ?? null, ...await getCapabilities(user.id)
     });
 });
 route({

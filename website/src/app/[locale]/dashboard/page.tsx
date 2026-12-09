@@ -41,7 +41,7 @@ export default async function Dashboard({ params }: {
         { label: p.billing, suffix: 'billing', Icon: WalletCards }, { label: p.help, suffix: 'help', Icon: CircleHelp },
     ];
     return <main className="shell grid gap-5 py-7">
-    <PageIntro title={p.dashboard} body={p.dashboardCopy}>
+    <PageIntro title={p.mySpace} body={p.dashboardCopy}>
       <Button asChild variant="outline"><Link href={`/${locale}/`}>{p.explore}<ArrowUpRight size={16} aria-hidden/></Link></Button>
     </PageIntro>
     <div className="enter enter-later grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

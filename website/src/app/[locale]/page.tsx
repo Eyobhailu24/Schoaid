@@ -71,7 +71,7 @@ export default async function Home({ params, searchParams }: {
       <a href="#scholarships" aria-label={p.explore} className="absolute bottom-6 left-1/2 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-card text-primary backdrop-blur-md"><ArrowDown size={18}/></a>
     </section>
     <section aria-label={p.workspace} className="shell stagger grid gap-4 py-7 sm:grid-cols-3">
-      {([['#scholarships',m.discover,Compass],[`/${locale}/guides`,p.guides,BookOpen],[`/${locale}/dashboard`,p.dashboard,ListChecks]] as const).map(([href,title,Icon])=>
+      {([['#scholarships',m.discover,Compass],[`/${locale}/guides`,p.guides,BookOpen],[`/${locale}/dashboard`,p.mySpace,ListChecks]] as const).map(([href,title,Icon])=>
         <Card asChild key={href}><Link key={href} href={href} className="panel lift flex min-h-24 items-center gap-4">
           <span className="grid size-11 place-items-center rounded-2xl bg-secondary text-primary"><Icon size={21}/></span>
           <span className="font-semibold">{title}</span><ArrowUpRight size={18} className="ml-auto text-muted-foreground"/>

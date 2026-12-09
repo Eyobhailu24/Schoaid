@@ -27,6 +27,7 @@ export type CatalogPage = {
     hasNext: boolean;
 };
 export type Account = {
+    image?: string | null;
     knowledge: boolean;
     manageKnowledge: boolean;
     automation: boolean;

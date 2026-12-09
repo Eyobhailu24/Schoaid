@@ -1,5 +1,6 @@
 export const portal = {
   en: {
+    mySpace:'My Space',
     dashboard:'Dashboard', guides:'Guides', help:'Help', premium:'Premium', billing:'Billing', profile:'Study profile',
     reviews:'Document & essay reviews', payments:'Payments', discovery:'Discovery', content:'Help & guides',
     headline:'Study abroad,\none step at a time.', lead:'Find verified scholarships, prepare your documents, and track every application in one place.',
@@ -25,6 +26,7 @@ export const portal = {
     nextStep:'Start with a scholarship', more:'View all', navigation:'Navigation', toDashboard:'Open dashboard',
   },
   am: {
+    mySpace:'የእኔ ቦታ',
     dashboard:'ዳሽቦርድ', guides:'መመሪያዎች', help:'እርዳታ', premium:'ፕሪሚየም', billing:'ክፍያ', profile:'የትምህርት መገለጫ',
     reviews:'የሰነድ እና ድርሰት ግምገማ', payments:'ክፍያዎች', discovery:'አዲስ ዕድሎች', content:'እርዳታ እና መመሪያ',
     headline:'በውጭ አገር ለመማር፣\nደረጃ በደረጃ።', lead:'የተረጋገጡ ስኮላርሺፖችን ያግኙ፣ ሰነዶችዎን ያዘጋጁ፣ ማመልከቻዎችዎን በአንድ ቦታ ይከታተሉ።',
