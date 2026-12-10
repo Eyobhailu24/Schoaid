@@ -1,8 +1,8 @@
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY website/package*.json ./
+COPY package*.json ./
 RUN npm ci --include=dev
-COPY website/ ./
+COPY . ./
 ARG BACKEND_URL=http://backend:4000
 ENV BACKEND_URL=${BACKEND_URL}
 RUN npm run build
