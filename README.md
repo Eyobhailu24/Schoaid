@@ -91,6 +91,8 @@ Backend HTTP handlers and request schemas live with their domains under `backend
 
 ## Deployment
 
+For Railway, set the backend service's **Root Directory** to `/backend` and use the `Dockerfile` in that directory. Remove any `RAILWAY_DOCKERFILE_PATH` override pointing to `backend/Dockerfile`; the Dockerfile is detected automatically inside the selected root. The image starts with `npm start`; use `npm run db:migrate` as the pre-deploy command. Store production environment variables in Railway's Variables tab. The schema is bundled at `backend/database/schema.sql`, and the API binds to `HOST=0.0.0.0` and Railway's injected `PORT`. From the repository root, an equivalent backend build is `docker build -t schoaid-backend ./backend`.
+
 Fill the backend environment file and configure the public website origin, Neon connections, provider callbacks, private buckets, scanner token and outbound mail domain. From the repository root, build and start the containers with:
 
 ```sh

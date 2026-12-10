@@ -10,7 +10,7 @@ const pool = new pg.Pool({ connectionString, max: 1 });
 const db = drizzle(pool);
 const migrations = [
     ['0000_auth', './0000_auth.sql'],
-    ['0001_domain', '../../database/schema.sql'],
+    ['0001_domain', '../database/schema.sql'],
     ['0002_catalog', './0002_catalog.sql'],
     ['0003_services', './0003_services.sql'],
     ['0004_native_auth', './0004_native_auth.sql'],

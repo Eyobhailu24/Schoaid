@@ -32,6 +32,7 @@ e-scholar/
 │   │   │                                # uploads, reviews, help, and discovery
 │   │   ├── integrations/                # Telebirr, Stripe, S3/R2, OCR, xKiro
 │   │   └── jobs/                        # Worker entry point and job handlers
+│   ├── database/schema.sql              # Base domain schema and permission seeds
 │   └── drizzle/                         # Auth and domain migrations
 ├── mobile/src/                          # Expo and React Native
 │   ├── app/                             # Expo Router screens and layouts
@@ -42,7 +43,6 @@ e-scholar/
 │   ├── i18n/
 │   └── theme/
 ├── AGENTS.md
-├── database/schema.sql                  # Base domain schema and permission seeds
 └── docs/architecture.md
 ```
 
@@ -78,7 +78,7 @@ flowchart LR
 
 ## Database schema
 
-The [domain SQL](../database/schema.sql) targets PostgreSQL 15 or newer. Apply it after the Better Auth migration creates `public."user"` with text IDs. Generate the auth schema from the pinned Better Auth configuration and its enabled plugins, then migrate it with Drizzle. Put the generated auth migration and the domain migration in one history under `backend/drizzle/`. Use a pooled Neon connection for app requests and workers and a direct connection for migrations. Keep the migrations and runtime credentials separate. [Better Auth database schema](https://better-auth.com/docs/concepts/database), [Drizzle adapter](https://better-auth.com/docs/adapters/drizzle), [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app)
+The [domain SQL](../backend/database/schema.sql) targets PostgreSQL 15 or newer. Apply it after the Better Auth migration creates `public."user"` with text IDs. Generate the auth schema from the pinned Better Auth configuration and its enabled plugins, then migrate it with Drizzle. Put the generated auth migration and the domain migration in one history under `backend/drizzle/`. Use a pooled Neon connection for app requests and workers and a direct connection for migrations. Keep the migrations and runtime credentials separate. [Better Auth database schema](https://better-auth.com/docs/concepts/database), [Drizzle adapter](https://better-auth.com/docs/adapters/drizzle), [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app)
 
 | Area | Main tables and relationships |
 | --- | --- |
