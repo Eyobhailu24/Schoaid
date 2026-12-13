@@ -1,4 +1,9 @@
 'use client';
+import { useAdminAccount } from '@/components/admin-navigation';
+import { MediaView } from '@/features/roadmaps/components/media-view';
+import { AttachmentsEditor } from '@/features/roadmaps/components/editor-controls';
+import type { Attachment } from '@/features/roadmaps/types';
+import { mediaMessages } from '@/i18n/media';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { FormSelect,FormSelectOption } from '@/components/ui/form-select';
@@ -32,6 +37,7 @@ type Step = {
     field?: string;
     example?: string;
     url?: string;
+    media?:Attachment[];
 };
 export type Content = {
     slug?: string;
@@ -53,9 +59,11 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
     kind: 'guide' | 'help';
     initialContent?: Content;
 }) {
+    const actor=useAdminAccount();
     const p = portal[locale], a = adminMessages[locale], am = locale === 'am';
     const loaded = initialContent ?? {}, f=formMessages[locale],t = adminUi[locale], router = useRouter(), client = useQueryClient();
     const base = `/${locale}/admin/content/${kind === 'guide' ? 'guides' : 'help'}`;
+    const [mediaByStep,setMediaByStep]=useState<Attachment[][]>(()=>loaded.steps?.map(s=>s.media??[])??[]);
     const [steps, setSteps] = useState(loaded.steps?.length ?? 1), [preview, setPreview] = useState<Content>();
     const [busy, setBusy] = useState(false), [notice, setNotice] = useState(''), [failed, setFailed] = useState(false);
     async function act(action: () => Promise<void>) {
@@ -80,6 +88,7 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
     }
     return <div className="grid gap-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><Button asChild variant="ghost"><Link href={base}>{t.back}</Link></Button><h1 className="text-2xl font-semibold">{loaded.title ?? t.add + ' ' + (kind === 'guide' ? t.guides : t.help)}</h1>
+  {kind==='guide'&&loaded.slug&&<Button asChild variant="outline"><Link href={`${base}/${loaded.slug}~${loaded.locale??locale}/media`}>{mediaMessages[locale].media}</Link></Button>}
   {loaded.slug && <Button asChild variant="outline"><Link href={`${base}/${loaded.slug}~${loaded.locale ?? locale}/history`}>{t.history}</Link></Button>}</div>
   <Card className="gap-4 p-6">
    <form className="grid gap-4" onSubmit={event => {
@@ -91,7 +100,7 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
                 Object.assign(content, {
                     level: value('level'), cycleId: value('cycleId') || null, sources: value('sources').split('\n').map(x => x.trim()).filter(Boolean),
                     steps: Array.from({ length: steps }, (_, i) => ({
-                        title: value('title-' + i), instructions: value('instructions-' + i), field: value('field-' + i) || undefined, example: value('example-' + i) || undefined, url: value('url-' + i) || undefined
+                        media:mediaByStep[i]??[],title: value('title-' + i), instructions: value('instructions-' + i), field: value('field-' + i) || undefined, example: value('example-' + i) || undefined, url: value('url-' + i) || undefined
                     }))
                 });
             else
@@ -121,6 +130,7 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
       <Label className="label">{workspaceMessages[locale].applicationField}<Input name={'field-' + i} maxLength={120} defaultValue={loaded.steps?.[i]?.field}/></Label>
       <Label className="label">{workspaceMessages[locale].exampleOrTemplate}<Textarea name={'example-' + i} maxLength={2000} rows={3} defaultValue={loaded.steps?.[i]?.example}/></Label>
       <Label className="label">{p.source}<Input name={'url-' + i} type="url" defaultValue={loaded.steps?.[i]?.url}/></Label>
+     {loaded.slug?<AttachmentsEditor locale={locale} endpoint={`/admin/content/guide/${loaded.slug}/${loaded.locale??locale}/media/list?status=ready`} value={mediaByStep[i]??[]} onChange={value=>setMediaByStep(previous=>{const next=[...previous];next[i]=value;return next;})}/>:<p className="text-sm text-muted-foreground">{mediaMessages[locale].saveFirst}</p>}
      </fieldset>)}
      <div className="flex gap-2"><Button variant="outline" type="button" disabled={steps >= 20} onClick={() => setSteps(steps + 1)}>{workspaceMessages[locale].addStep}</Button>
       <Button variant="ghost" type="button" disabled={steps <= 1} onClick={() => setSteps(steps - 1)}>{workspaceMessages[locale].removeLastStep}</Button></div>
@@ -143,6 +153,7 @@ export function ContentEditor({ locale, canPublish, canEdit, kind, initialConten
    {preview && <article className="rounded-xl bg-secondary p-5"><h2 className="text-2xl font-semibold">{preview.title}</h2>
     {kind === 'help' ? <p className="mt-3 whitespace-pre-wrap">{preview.answer}</p> : preview.steps?.map((step, i) => <section className="mt-4" key={i}>
      <h3 className="font-semibold">{step.title}</h3><p className="whitespace-pre-wrap">{step.instructions}</p>{step.example && <blockquote className="mt-2 whitespace-pre-wrap">{step.example}</blockquote>}
+     {step.media?.map(m=><MediaView key={m.mediaId} locale={locale} user={actor.id} attachment={m} path={`/admin/content/guide/${loaded.slug}/${loaded.locale??locale}/media/${m.mediaId}/playback`}/>)}
     </section>)}
    </article>}
   </Card>

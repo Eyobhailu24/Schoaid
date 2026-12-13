@@ -86,9 +86,9 @@ export function draftList(
 }
 export function mediaList(id: string, query: ListQuery) {
   return listPage(
-    sql`SELECT id,title,mime,status,created_at AS "createdAt" FROM app.roadmap_media WHERE roadmap_id=${id} AND status<>'deleted'`,
+    sql`SELECT id,title,mime,source_kind AS "sourceKind",status,created_at AS "createdAt" FROM app.roadmap_media WHERE roadmap_id=${id} AND status<>'deleted'`,
     query,
-    ['title', 'mime', 'status', 'createdAt'],
+    ['title', 'mime', 'sourceKind', 'status', 'createdAt'],
     ['title', 'mime'],
     'status',
   );

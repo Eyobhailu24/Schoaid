@@ -95,9 +95,10 @@ export const getPlayback = (
   application?: string,
   signal?: AbortSignal,
   revision?: string,
+  path?:string,
 ) =>
-  api<{ url: string; mime: string; transcript: string; expiresIn: number }>(
-    (application
+  api<{ url: string; mime: string; transcript: string; expiresIn: number;sourceKind:'upload'|'youtube';youtubeId:string|null }>(
+    path ?? (application
       ? `/applications/${application}/roadmap/media/${id}`
       : `${root}/media/${id}/playback`) +
       (revision ? '?revision=' + encodeURIComponent(revision) : ''),

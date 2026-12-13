@@ -1,3 +1,5 @@
+import { ProviderButton } from './provider-button';
+import { socialSignIn,isExpoGo } from './social-auth';
 import { common } from '../../i18n/common';
 import type { Page } from '../../lib/api/pagination';
 import { useTheme } from '../../theme/provider';
@@ -40,6 +42,7 @@ export function SignInScreen() {
   const [name, setName] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [providerBusy,setProviderBusy]=useState<string>();
   const providers = useQuery({
     queryKey: ['providers'],
     queryFn: ({ signal }) =>
@@ -63,9 +66,10 @@ export function SignInScreen() {
     queryFn: ({ signal }) => api<Page<Review>>('/review-requests?pageSize=3', { signal }),
     enabled: !!user,
   });
-  async function sign(action: () => Promise<{ error?: { message?: string } | null }>) {
+  async function sign(action: () => Promise<{ error?: { message?: string } | null }>,provider?:string) {
     if (busy) return;
     setBusy(true);
+    setProviderBusy(provider);
     setNotice('');
     try {
       const result = await action();
@@ -75,6 +79,7 @@ export function SignInScreen() {
       setNotice(e instanceof Error ? e.message : t.error);
     } finally {
       setBusy(false);
+      setProviderBusy(undefined);
     }
   }
   return (
@@ -178,37 +183,13 @@ export function SignInScreen() {
               disabled={busy}
               onPress={() =>
                 void sign(() =>
-                  auth.signIn.social({ provider: 'apple', callbackURL: 'escholar://sign-in' }),
+                  socialSignIn('apple',locale),
                 )
               }
             />
           )}
-          <Action
-            label={t.google}
-            outline
-            disabled={busy || !providers.data?.google}
-            onPress={() =>
-              void sign(() =>
-                auth.signIn.social({ provider: 'google', callbackURL: 'escholar://sign-in' }),
-              )
-            }
-          />
-          <Action
-            label={t.facebook}
-            outline
-            disabled={busy || !providers.data?.facebook}
-            onPress={() =>
-              void sign(() =>
-                auth.signIn.social({ provider: 'facebook', callbackURL: 'escholar://sign-in' }),
-              )
-            }
-          />
-          <Action
-            label={t.telegram}
-            outline
-            disabled={busy || !providers.data?.telegram}
-            onPress={() => void sign(() => signInTelegram(locale))}
-          />
+          {(['google','facebook','telegram'] as const).map(provider=><ProviderButton key={provider} provider={provider} label={t[provider]} busy={providerBusy===provider} disabled={busy||!providers.data?.[provider]} onPress={()=>void sign(()=>provider==='telegram'?signInTelegram(locale):socialSignIn(provider,locale),provider)}/>)}
+          {isExpoGo&&<Text style={styles.body}>{common[locale].socialBuildRequired}</Text>}
         </Card>
       )}
       {user && (

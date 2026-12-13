@@ -1,5 +1,6 @@
 export const common = {
   en: {
+    socialBuildRequired: 'Google, Facebook and Telegram sign-in need a Schoaid development build or installed app. In Expo Go, use email sign-in.',
     apple: 'Continue with Apple',
     mySpace: 'My Space',
     profile: 'My profile',
@@ -142,6 +143,7 @@ export const common = {
     noConnection: 'No connection. Reconnect to refresh.',
   },
   am: {
+    socialBuildRequired: 'በGoogle፣ Facebook እና Telegram ለመግባት የSchoaid መተግበሪያ ወይም የልማት ግንባታ ያስፈልጋል። በExpo Go በኢሜይል ይግቡ።',
     apple: 'በApple ይግቡ',
     mySpace: 'የእኔ ቦታ',
     profile: 'የእኔ መገለጫ',

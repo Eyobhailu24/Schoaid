@@ -1,5 +1,6 @@
 'use client';
 
+import { ProviderButton } from './provider-button';
 import { accountMessages } from '../messages';
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ export function SignInForm({ locale, next, google, facebook, telegram, emailPass
   const p = portal[locale];
   const [create, setCreate] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [providerBusy,setProviderBusy]=useState<string>();
   const [error, setError] = useState('');
   const router = useRouter();
   const query = useQueryClient();
@@ -62,16 +64,9 @@ export function SignInForm({ locale, next, google, facebook, telegram, emailPass
       {!create && <Link href={`/${locale}/forgot-password`} className="rounded-lg py-2 text-center text-sm text-primary underline underline-offset-4">{siteMessages[locale].forgot}</Link>}
     </form>}
     <div className="grid gap-2">
-      {([{ provider:'google', label:p.google, enabled:google, symbol:'G' },
-        { provider:'facebook', label:p.facebook, enabled:facebook, symbol:'f' }] as const).map(({provider,label,enabled,symbol}) =>
-        <Button variant="outline" key={provider} disabled={!enabled || busy} onClick={async () => {
-          try {
-            const response = await authClient.signIn.social({ provider, callbackURL:next,errorCallbackURL:`/${locale}/verify-email` });
-            if (response.error) setError(m.genericError);
-          } catch { setError(m.genericError); }
-        }}><span className="text-base font-bold" aria-hidden>{symbol}</span>{label}{!enabled && <span className="hint">{p.unavailable}</span>}</Button>)}
-      {telegram ? <Button variant="outline" onClick={()=>window.location.assign(`/api/auth/telegram/start?locale=${locale}`)}><Send size={16}/>{p.telegram}</Button>
-        : <Button variant="outline" disabled><Send size={16}/>{p.telegram}<span className="hint">{p.unavailable}</span></Button>}
+      {([{ provider:'google', label:p.google, enabled:google }, { provider:'facebook', label:p.facebook, enabled:facebook }] as const).map(({provider,label,enabled}) =>
+        <ProviderButton key={provider} provider={provider} label={label} busy={providerBusy===provider} disabled={!enabled||busy} onClick={()=>{if(busy)return;setBusy(true);setProviderBusy(provider);setError('');void authClient.signIn.social({provider,callbackURL:next,errorCallbackURL:`/${locale}/verify-email`}).then(result=>{if(result.error)setError(result.error.message||m.genericError);}).catch(()=>setError(m.genericError)).finally(()=>{setBusy(false);setProviderBusy(undefined);});}}/>)}
+      <ProviderButton provider="telegram" label={p.telegram} busy={providerBusy==='telegram'} disabled={!telegram||busy} onClick={()=>{if(busy)return;setBusy(true);setProviderBusy('telegram');window.location.assign(`/api/auth/telegram/start?locale=${locale}`);}}/>
     </div>
     {(!google && !facebook && !telegram && !emailPassword) && <p role="alert" className="mt-3 text-sm text-destructive">{m.signInUnavailable}</p>}
     <Button asChild variant="ghost" className="w-full"><Link href={`/${locale}/verify-email?next=${encodeURIComponent(next)}`}>{locale==='am'?'በኢሜይል ኮድ ይግቡ':'Continue with an email code'}</Link></Button>

@@ -2,8 +2,10 @@ import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytesAsync } from 'e
 import { openAuthSessionAsync } from 'expo-web-browser';
 import { SITE_URL, auth } from '../../lib/api/auth';
 import type { Locale } from '../../i18n/labels';
+import { requireSocialBuild } from './social-auth';
 
 export async function signInTelegram(locale: Locale, link = false) {
+  requireSocialBuild(locale);
   const bytes = await getRandomBytesAsync(32);
   const verifier = Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
   const challenge = await digestStringAsync(CryptoDigestAlgorithm.SHA256, verifier);

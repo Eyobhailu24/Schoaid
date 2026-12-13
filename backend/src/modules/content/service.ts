@@ -1,3 +1,4 @@
+import { validateGuideMedia } from '../teaching-media/scope.ts';
 import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import type { z } from 'zod';
@@ -27,6 +28,7 @@ export async function deleteContent(kind: 'help' | 'guide', slug: string, locale
             }
         }
         await tx.execute(sql `DELETE FROM app.content_drafts WHERE kind=${kind} AND slug=${slug} AND locale=${locale}`);
+        if(kind==='guide')await tx.execute(sql`UPDATE app.roadmap_media SET status='deleted',expires_at=now() WHERE guide_slug=${slug} AND guide_locale=${locale} AND status<>'scanning'`);
         await tx.execute(sql `INSERT INTO app.audit_log(actor_user_id,action,target_type,target_id) VALUES(${actor},'content.deleted',${kind},${slug + ':' + locale})`);
     });
 }
@@ -66,7 +68,7 @@ export async function readContent(kind: 'help' | 'guide', slug: string, locale: 
    AND (${revision ?? null}::int IS NULL OR r.revision=${revision ?? null}) ORDER BY r.revision DESC LIMIT 1`)).rows;
     if (!guide)
         throw new HTTPException(404, { message: 'Guide not found.' });
-    const { rows: steps } = await db.execute(sql `SELECT title,instructions,field_label AS field,example_answer AS example,action_url AS url
+    const { rows: steps } = await db.execute(sql `SELECT title,instructions,field_label AS field,example_answer AS example,action_url AS url,media
   FROM app.guide_steps WHERE revision_id=${guide.id} ORDER BY position`);
     return { ...guide, steps: steps.map(step => Object.fromEntries(Object.entries(step).filter(([, v]) => v !== null))) };
 }
@@ -74,6 +76,7 @@ export async function saveContentDraft(data: z.infer<typeof contentDraft>, actor
     const { kind, content } = data;
     await db.transaction(async (tx) => {
         await tx.execute(sql `SELECT pg_advisory_xact_lock(hashtextextended(${kind + ':' + content.slug},24))`);
+        if(kind==='guide')await validateGuideMedia(content,tx);
         if(kind==='guide'&&content.cycleId&&!(await tx.execute(sql`SELECT 1 FROM app.scholarship_cycles WHERE id=${content.cycleId}`)).rows.length)
             throw new HTTPException(400,{message:'Choose an existing scholarship.'});
         await tx.execute(sql `INSERT INTO app.content_drafts(kind,slug,locale,input,actor_id)

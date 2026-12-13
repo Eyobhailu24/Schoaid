@@ -67,6 +67,7 @@ export type GuideDetail = Guide & {
     field: string | null;
     example: string | null;
     url: string | null;
+    media?:import('../../features/roadmaps/types').Attachment[];
   }[];
 };
 export type Review = { id: string; kind: string; status: string; feedback: string | null };

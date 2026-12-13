@@ -9,10 +9,11 @@ import { db } from './db/client.ts';
 import { emailEnabled } from './integrations/email.ts';
 import { telebirrNotification } from './integrations/telebirr.ts';
 import { auth } from './modules/auth/service.ts';
+import { trustedWebOrigins } from './modules/auth/origins.ts';
 import { telegramEnabled } from './modules/auth/telegram.ts';
 import { reconcileTelebirr } from './modules/billing/service.ts';
 import { v1 } from './routes/v1.ts';
-const origin = new URL(serverEnv().BETTER_AUTH_URL).origin;
+const origins = trustedWebOrigins();
 export const app = new Hono();
 app.get('/health', (c) => c.json({ status: 'ok' }));
 app.get('/api/v1/auth-providers', (c) => c.json({
@@ -41,7 +42,7 @@ app.post('/api/v1/webhooks/telebirr', async (c) => {
     return c.text('success');
 });
 app.use('/api/v1/*', async (c, next) => {
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !['/api/v1/webhooks/apple-store','/api/v1/webhooks/google-play'].includes(c.req.path) && ![origin, 'escholar://'].includes(c.req.header('origin') || '')) {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !['/api/v1/webhooks/apple-store','/api/v1/webhooks/google-play'].includes(c.req.path) && ![...origins, 'escholar://'].includes(c.req.header('origin') || '')) {
         return c.json({ error: 'Request origin is invalid.' }, 403);
     }
     await next();

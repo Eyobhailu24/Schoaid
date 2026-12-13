@@ -156,11 +156,13 @@ export function AttachmentsEditor({
   locale,
   value,
   roadmapId,
+  endpoint,
   onChange,
 }: {
   locale: Locale;
   value: Attachment[];
-  roadmapId: string;
+  roadmapId?: string;
+  endpoint?:string;
   onChange: (value: Attachment[]) => void;
 }) {
   const t = roadmapMessages[locale];
@@ -176,7 +178,7 @@ export function AttachmentsEditor({
             <RecordPicker
               key={m.mediaId}
               locale={locale}
-              endpoint={`/admin/roadmaps/${roadmapId}/media/list?status=ready`}
+              endpoint={endpoint??`/admin/roadmaps/${roadmapId}/media/list?status=ready`}
               name={'attachment-' + i}
               required
               initial={

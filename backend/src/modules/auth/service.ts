@@ -11,6 +11,7 @@ import * as schema from '../../db/schema/auth.ts';
 import { deliverEmail,emailEnabled } from '../../integrations/email.ts';
 import { stripePlugins } from '../../integrations/stripe.ts';
 import { telegramPlugins } from './telegram.ts';
+import { trustedWebOrigins } from './origins.ts';
 const env = serverEnv();
 export const auth = betterAuth({
     appName: 'Schoaid',
@@ -32,7 +33,7 @@ export const auth = betterAuth({
                 } } } },
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: ['escholar://',...(process.env.APPLE_SIGN_IN_CLIENT_ID?.trim()?['https://appleid.apple.com']:[])],
+    trustedOrigins: [...trustedWebOrigins(), 'escholar://',...(process.env.APPLE_SIGN_IN_CLIENT_ID?.trim()?['https://appleid.apple.com']:[])],
     user: {changeEmail:{
         enabled:emailEnabled(),updateEmailWithoutVerification:false,
         sendChangeEmailConfirmation:async({user,newEmail,url})=>deliverEmail(user.email,'Confirm your Schoaid email change',`You requested to change your email to ${newEmail}. Confirm this request: ${url}`,randomUUID()),

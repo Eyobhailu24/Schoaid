@@ -85,12 +85,14 @@ export const previewsOutput = z
   )
   .max(30);
 export const playbackOutput = z.object({
+  sourceKind: z.enum(['upload','youtube']), youtubeId:z.string().nullable(),
   url: z.url(),
   mime: z.string(),
   transcript: z.string(),
   expiresIn: z.number().int().positive(),
 });
 export const mediaOutput = z.object({
+  sourceKind:z.enum(['upload','youtube']),url:z.url().nullable(),
   id,
   title: z.string(),
   mime: z.string(),

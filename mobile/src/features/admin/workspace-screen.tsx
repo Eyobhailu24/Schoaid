@@ -1,3 +1,5 @@
+import { MediaWorkspace } from '../teaching-media/media-workspace';
+import { mediaMessages } from '../../i18n/media';
 import { SignOut } from '../account/sign-out';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
@@ -93,6 +95,7 @@ export function AdminRoute({ segments }: { segments: string[] }) {
     ['stages', 'sources', 'media', 'history', 'preview'].includes(action)
   )
     return <RoadmapEditor id={id} section={action} parts={rest.slice(2)} />;
+  if(collection.mode==='content'&&collection.kind==='guide'&&id&&action==='media'){const [slug,language]=id.split('~');return <MediaWorkspace endpoint={'/admin/content/guide/'+encodeURIComponent(slug)+'/'+language+'/media'} base={'/admin/'+collection.route+'/'+encodeURIComponent(id)+'/media'} selected={rest[2]} canEdit={!!account.data?.edit}/>;}
   if (collection.mode === 'content' && id && action === 'history')
     return <ContentHistory collection={collection} id={id} revision={rest[2]} />;
   return <AdminRecord key={path} collection={collection} id={id} action={action} />;
@@ -229,6 +232,7 @@ function AdminRecord({
     <Screen>
       <Hero title={String(data.title ?? data.name ?? adminLabel(locale, c.label))} />
       <SectionLinks collection={c} />
+      {c.mode==='content'&&c.kind==='guide'&&id&&<Action label={mediaMessages[locale].media} outline onPress={()=>router.push('/admin/'+c.route+'/'+encodeURIComponent(id)+'/media')}/>}
       {c.mode === 'assignments' ? (
         <AssignmentEditor user={data} />
       ) : (
@@ -429,6 +433,7 @@ function OperationScreen({
           contractPath={operation.path}
           initial={initial}
           onSuccess={success}
+          recordPaths={c.mode==='content'&&c.kind==='guide'&&item?.slug?{mediaId:'/admin/content/guide/'+String(item.slug)+'/'+String(item.locale)+'/media/list?status=ready'}:{}}
           locked={
             c.route === 'billing/prices' && item
               ? ['planCode', 'currency', 'provider', 'amount', 'months', 'providerRef']

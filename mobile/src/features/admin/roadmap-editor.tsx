@@ -1,3 +1,4 @@
+import { MediaWorkspace } from '../teaching-media/media-workspace';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -139,24 +140,7 @@ export function RoadmapEditor({
         )}
       />
     );
-  if (section === 'media')
-    return parts.length ? (
-      <MediaRecord id={id} mediaId={parts[0]} />
-    ) : (
-      <RecordList<Media>
-        title={t.media}
-        path={base + '/media/list'}
-        search
-        idOf={(x) => x.id}
-        header={account.data?.roadmapMedia && <MediaUpload id={id} />}
-        renderItem={(x) => (
-          <Card>
-            <Action label={x.title} outline onPress={() => router.push(base + '/media/' + x.id)} />
-            <Text style={s.body}>{t[x.status as keyof typeof t] ?? x.status}</Text>
-          </Card>
-        )}
-      />
-    );
+  if(section==='media')return <MediaWorkspace endpoint={base+'/media'} base={'/admin/roadmaps/'+id+'/media'} selected={parts[0]} canEdit={!!account.data?.roadmapMedia}/>;
   if (section === 'history' || section === 'preview') {
     const revision = section === 'preview' ? d.publishedRevisionId : parts[0];
     return revision ? (
@@ -451,84 +435,6 @@ function Acknowledge({ id, source }: { id: string; source: SourceCheck }) {
       />
       <Notice error={save.error} />
     </>
-  );
-}
-function MediaUpload({ id }: { id: string }) {
-  const { locale } = useLocale(),
-    t = roadmapMessages[locale],
-    s = useStyles(),
-    upload = useUpload(),
-    client = useQueryClient(),
-    [title, setTitle] = useState(''),
-    [transcript, setTranscript] = useState('');
-  return (
-    <Card>
-      <Text style={s.body}>{t.uploadHelp}</Text>
-      <Field label={t.alt} value={title} onChangeText={setTitle} maxLength={180} />
-      <Field
-        label={t.transcript}
-        value={transcript}
-        onChangeText={setTranscript}
-        multiline
-        maxLength={20000}
-      />
-      <Action
-        label={upload.busy ? t.processing : t.upload}
-        disabled={upload.busy || title.trim().length < 2}
-        onPress={() =>
-          void upload
-            .upload('/admin/roadmaps/' + id + '/media', { title, transcript }, true)
-            .then(() => client.invalidateQueries({ queryKey: ['account'] }))
-            .catch(() => {})
-        }
-      />
-      <Notice error={upload.error} />
-    </Card>
-  );
-}
-function MediaRecord({ id, mediaId }: { id: string; mediaId: string }) {
-  const { locale } = useLocale(),
-    t = roadmapMessages[locale],
-    account = useAccount(),
-    q = useRemote<Media>('/admin/roadmaps/' + id + '/media/' + mediaId),
-    remove = useSave('/admin/roadmaps/' + id + '/media/' + mediaId, 'DELETE');
-  if (!q.data)
-    return (
-      <Screen>
-        <Loading />
-        <Notice error={q.error} />
-      </Screen>
-    );
-  const m = q.data;
-  return (
-    <Screen>
-      <Hero title={m.title} />
-      <RecordDetails data={m} />
-      {account.data?.roadmapMedia && (
-        <>
-          <SchemaForm
-            method="PUT"
-            path={'/admin/roadmaps/' + id + '/media/' + mediaId}
-            contractPath="/admin/roadmaps/:id/media/:mediaId"
-            initial={m as unknown as Data}
-          />
-          <ConfirmAction
-            label={t.delete}
-            destructive
-            onConfirm={() =>
-              remove.mutate(undefined, {
-                onSuccess: () => router.replace('/admin/roadmaps/' + id + '/media'),
-              })
-            }
-          />
-          <Notice error={remove.error} />
-        </>
-      )}
-      <ProtectedMedia
-        attachment={{ mediaId, alt: m.title, caption: '', annotations: [] }}
-        path={'/admin/roadmaps/media/' + mediaId + '/playback'}
-      />
-    </Screen>
   );
 }
 function Revision({ id, revision }: { id: string; revision: string }) {

@@ -13,6 +13,7 @@ export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL?.trim() || 'http://loc
 );
 export const auth = createAuthClient({
   baseURL: API_URL,
+  fetchOptions: { headers: Platform.OS === 'web' ? {} : { Origin: 'escholar://' } },
   plugins: [
     emailOTPClient(),
     expoClient({ scheme: 'escholar', storagePrefix: 'escholar', storage: SecureStore }),

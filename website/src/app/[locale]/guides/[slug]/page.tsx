@@ -12,7 +12,9 @@ import { publicMetadata } from '@/lib/seo';
 import { siteMessages } from '@/i18n/site';
 import type { Locale } from '@/i18n/messages';
 
-type Guide = { title:string;locale:string;locked:boolean;sources:string[];steps:{key:string;title:string;instructions:string;field:string|null;example:string|null;url:string|null}[] };
+import { GuideMedia } from '@/features/teaching-media/components/guide-media';
+import type { Attachment } from '@/features/roadmaps/types';
+type Guide = { title:string;locale:string;locked:boolean;sources:string[];steps:{key:string;title:string;instructions:string;field:string|null;example:string|null;url:string|null;media?:Attachment[]}[] };
 const getGuide = cache(async (slug: string, locale: Locale) => serverApi<Guide>(`/guides/${encodeURIComponent(slug)}?locale=${locale}`,true).catch((error: unknown) => {
   if (error instanceof ApiError && error.status === 404) notFound();
   throw error;
@@ -41,6 +43,7 @@ export default async function GuidePage({ params }: { params: Promise<{locale:st
         {step.field && <p className="mt-3 text-sm font-medium">{step.field}</p>}
         {step.example && <blockquote className="mt-2 whitespace-pre-line rounded-xl bg-secondary p-4 text-sm">{step.example}</blockquote>}
         {step.url && <a className="mt-3 inline-block text-sm font-semibold text-brand underline" href={step.url} target="_blank" rel="noreferrer">{p.open}</a>}
+        {!!step.media?.length&&<GuideMedia slug={route.slug} locale={locale} items={step.media}/>}
       </li></Card>)}
     </ol>}
   </main>;

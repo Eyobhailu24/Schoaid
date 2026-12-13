@@ -39,7 +39,11 @@ The catalog seed contains 20 official-source drafts. Confirm the current cycle a
 
 ### Mobile
 
+For social sign-in setup and uploaded/YouTube teaching media, see [Sign-in and teaching media](docs/auth-and-teaching-media.md).
+
 Copy `mobile/.env.example` to `mobile/.env`. Point `EXPO_PUBLIC_API_URL` at the Hono service HTTPS origin and `EXPO_PUBLIC_SITE_URL` at the Next.js site. For local devices, use a reachable development backend and bind Hono to the appropriate interface with `HOST`. Build a development client to test native OAuth and the `escholar` callback scheme.
+
+For Expo Go on a physical phone, set both public URLs explicitly in `mobile/.env`; files in `backend/` are not loaded by Expo. Use origins without `/api/v1` or a locale path. After changing them, reload the app. If the running Metro server started before the file existed, restart it from `mobile/` with `npx expo start --go --clear` and scan its QR code again. `10.0.2.2` is the Android emulator's route to your computer; it does not work on a physical phone. To use a local backend instead of the deployed API, use the computer's Wi-Fi IP, run the backend with `HOST=0.0.0.0`, and allow its port through the private-network firewall. The phone and computer must be on the same reachable network.
 
 ```sh
 npm ci --include=dev
@@ -47,7 +51,7 @@ npm run start
 npm run build
 ```
 
-The mobile app shares saved scholarships, applications, guide access, and review updates with the website. Checkout is available in the web app. The native export command builds JavaScript bundles for Android and iOS. Signed device builds and store distribution use a separate release process.
+The mobile app shares saved scholarships, applications, guide access, and review updates with the website. Store builds use native subscriptions; the direct Android build uses Stripe and Telebirr. The native export command builds JavaScript bundles for Android and iOS. Signed device builds and store distribution use a separate release process.
 
 ## Connect providers
 

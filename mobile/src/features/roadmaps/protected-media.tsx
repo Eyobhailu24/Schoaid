@@ -1,3 +1,4 @@
+import { YoutubeVideo } from '../teaching-media/youtube-video';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
 import { Image } from 'expo-image';
@@ -23,12 +24,12 @@ export function ProtectedMedia({ attachment, path }: { attachment: Attachment; p
     [ratio, setRatio] = useState(1.5);
   const q = useQuery({
     queryKey: ['account', user, 'playback', path],
-    enabled: load && !!user,
+    enabled: load,
     staleTime: 0,
     gcTime: 0,
     retry: false,
     queryFn: ({ signal }) =>
-      api<{ url: string; mime: string; transcript: string; expiresIn: number }>(path, { signal }),
+      api<{ url: string; mime: string; transcript: string; expiresIn: number;sourceKind:'upload'|'youtube';youtubeId:string|null }>(path, { signal }),
   });
   useFocusEffect(useCallback(() => () => setLoad(false), []));
   useEffect(() => {
@@ -37,7 +38,7 @@ export function ProtectedMedia({ attachment, path }: { attachment: Attachment; p
       if (x !== 'active') setLoad(false);
     });
     const timer = setTimeout(() => {
-      if (q.data?.mime.startsWith('video/')) void q.refetch();
+      if (q.data?.sourceKind!=='youtube'&&q.data?.mime.startsWith('video/')) void q.refetch();
     }, 240000);
     return () => {
       sub.remove();
@@ -53,7 +54,7 @@ export function ProtectedMedia({ attachment, path }: { attachment: Attachment; p
         <Loading />
       ) : q.data ? (
         <>
-          {q.data.mime.startsWith('image/') ? (
+          {q.data.sourceKind==='youtube'&&q.data.youtubeId?<YoutubeVideo id={q.data.youtubeId} title={attachment.alt}/>:q.data.mime.startsWith('image/') ? (
             <View style={{ width: '100%', aspectRatio: ratio }}>
               <Image
                 accessibilityLabel={attachment.alt}

@@ -1,4 +1,5 @@
 'use client';
+import { YoutubeVideo } from '@/components/ui/youtube-video';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TeachingImage, TeachingVideo } from '@/components/ui/teaching-media';
@@ -12,12 +13,14 @@ export function MediaView({
   attachment,
   application,
   revision,
+  path,
 }: {
   locale: Locale;
   user: string;
   attachment: Attachment;
   application?: string;
   revision?: string;
+  path?:string;
 }) {
   const [open, setOpen] = useState(false),
     [expired, setExpired] = useState(false),
@@ -27,6 +30,7 @@ export function MediaView({
       user,
       application,
       revision,
+      path,
     ),
     data = playback.data;
   return (
@@ -64,7 +68,8 @@ export function MediaView({
               annotations={attachment.annotations}
             />
           )}
-          {data?.mime.startsWith('video/') && (
+          {data?.sourceKind==='youtube'&&data.youtubeId&&<YoutubeVideo id={data.youtubeId} title={attachment.alt} locale={locale}/>}
+          {data?.sourceKind!=='youtube'&&data?.mime.startsWith('video/') && (
             <TeachingVideo
               src={data.url}
               title={attachment.alt}

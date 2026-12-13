@@ -1,3 +1,4 @@
+import { validateGuideMedia } from '../teaching-media/scope.ts';
 import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { db } from '../../db/client.ts';
@@ -16,6 +17,7 @@ type GuideInput = {
         field?: string;
         example?: string;
         url?: string;
+        media?: {mediaId:string;alt:string;caption:string;annotations:unknown[]}[];
     }[];
 };
 export async function listGuides(locale: string, query: PageQuery) {
@@ -39,13 +41,14 @@ export async function readGuide(slug: string, locale: string, userId?: string) {
     if (!guide)
         throw new HTTPException(404, { message: 'Guide not found.' });
     const locked = guide.level === 'premium' && (!userId || !(await currentAccess(userId, 'premium_guides')).active);
-    const steps = locked ? [] : (await db.execute(sql `SELECT step_key AS key,title,instructions,field_label AS field,example_answer AS example,action_url AS url
+    const steps = locked ? [] : (await db.execute(sql `SELECT step_key AS key,title,instructions,field_label AS field,example_answer AS example,action_url AS url,media
     FROM app.guide_steps WHERE revision_id=${guide.id} ORDER BY position`)).rows;
     return { ...guide, steps, locked };
 }
 export async function publishGuide(data: GuideInput, actor?: string, seedOnly = false) {
     return db.transaction(async (tx) => {
         await tx.execute(sql `SELECT pg_advisory_xact_lock(hashtextextended(${'guide:' + data.slug},24))`);
+        await validateGuideMedia(data,tx);
         const [guide] = (await tx.execute<{
             id: string;
             access_level: string;
@@ -65,8 +68,8 @@ export async function publishGuide(data: GuideInput, actor?: string, seedOnly = 
       'published',now() FROM app.guide_revisions WHERE guide_id=${guide.id} AND locale=${data.locale} RETURNING id`)).rows;
         for (const [index, step] of data.steps.entries())
             await tx.execute(sql `INSERT INTO app.guide_steps
-      (revision_id,step_key,position,title,instructions,field_label,example_answer,action_url)
-      VALUES (${revision.id},${`step-${index + 1}`},${index + 1},${step.title},${step.instructions},${step.field ?? null},${step.example ?? null},${step.url ?? null})`);
+      (revision_id,step_key,position,title,instructions,field_label,example_answer,action_url,media)
+      VALUES (${revision.id},${`step-${index + 1}`},${index + 1},${step.title},${step.instructions},${step.field ?? null},${step.example ?? null},${step.url ?? null},${JSON.stringify(step.media??[])}::jsonb)`);
         await tx.execute(sql `DELETE FROM app.content_drafts WHERE kind='guide' AND slug=${data.slug} AND locale=${data.locale}`);
         if (actor)
             await tx.execute(sql `INSERT INTO app.audit_log(actor_user_id,action,target_type,target_id)

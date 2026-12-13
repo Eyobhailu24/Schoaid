@@ -128,8 +128,9 @@ export async function roadmapAction(
           mime: string;
           size: number;
           transcript: string;
+          sourceKind:string;youtubeId:string|null;
         }>(
-          sql`SELECT id,title,mime,size_bytes AS size,transcript FROM app.roadmap_media WHERE roadmap_id=${id} AND status='ready' AND id IN (SELECT jsonb_array_elements_text(${JSON.stringify(mediaIds)}::jsonb)::uuid)`,
+          sql`SELECT id,title,mime,size_bytes AS size,transcript,source_kind AS "sourceKind",youtube_id AS "youtubeId" FROM app.roadmap_media WHERE roadmap_id=${id} AND status='ready' AND id IN (SELECT jsonb_array_elements_text(${JSON.stringify(mediaIds)}::jsonb)::uuid)`,
         )
       ).rows;
       if (media.length !== mediaIds.length)
@@ -162,6 +163,9 @@ export async function roadmapAction(
         tx,
       );
       for (const asset of media) {
+        if(asset.sourceKind==='youtube'){
+          await tx.execute(sql`INSERT INTO app.roadmap_media(id,roadmap_id,title,mime,source_kind,youtube_id,size_bytes,status,transcript,uploaded_by,expires_at) VALUES(${mapping.get(asset.id)!},${copy.id},${asset.title},'video/youtube','youtube',${asset.youtubeId},0,'ready',${asset.transcript},${actor},now()+interval '30 days')`);continue;
+        }
         const address = privateBucket(),
           newId = mapping.get(asset.id)!;
         await tx.execute(

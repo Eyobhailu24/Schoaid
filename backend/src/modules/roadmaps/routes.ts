@@ -63,6 +63,7 @@ import {
   acknowledgeSource,
   roadmapJobStatus,
 } from './jobs.ts';
+import { youtubeUrl } from '../../integrations/youtube.ts';
 export const roadmapRoutes = new Hono();
 const route = registerRoute(roadmapRoutes);
 const roadmapListQuery = listQuery.extend({ cycle: id.optional() });
@@ -353,6 +354,7 @@ route(
   },
 );
 const mediaMetadata = z.object({
+  url: youtubeUrl.optional(),
   title: mediaInput.shape.title,
   transcript: mediaInput.shape.transcript,
 });

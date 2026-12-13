@@ -112,6 +112,7 @@ export type Preview = {
   stages: { id: string; title: string }[];
 };
 export type Media = {
+  sourceKind:'upload'|'youtube';url:string|null;
   id: string;
   title: string;
   mime: string;

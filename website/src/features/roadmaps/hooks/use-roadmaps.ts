@@ -112,10 +112,11 @@ export function usePlayback(
   user: string,
   application?: string,
   revision?: string,
+  path?:string,
 ) {
   return useQuery({
-    queryKey: ['roadmap-playback', user, application ?? 'staff', id, revision],
-    queryFn: ({ signal }) => api.getPlayback(id, application, signal, revision),
+    queryKey: ['roadmap-playback', user, application ?? 'staff', id, revision,path],
+    queryFn: ({ signal }) => api.getPlayback(id, application, signal, revision,path),
     enabled: !!id,
     staleTime: 240000,
     gcTime: 300000,

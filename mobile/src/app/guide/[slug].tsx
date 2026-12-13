@@ -1,3 +1,4 @@
+import { ProtectedMedia } from '../../features/roadmaps/protected-media';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Linking, Text } from 'react-native';
@@ -56,6 +57,7 @@ export default function GuidePage() {
                 }}
               />
             )}
+            {step.media?.map(m=><ProtectedMedia key={m.mediaId} attachment={m} path={'/guides/'+slug+'/media/'+m.mediaId+'?locale='+locale}/>)}
           </Card>
         ))
       )}

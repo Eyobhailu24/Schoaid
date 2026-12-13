@@ -1,3 +1,4 @@
+import { mediaMessages } from '../../i18n/media';
 import { DateField } from '../../components/ui/date-field';
 import { createContext, useContext, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -201,6 +202,7 @@ function FormField({
       value: String(x),
       label: adminLabel(locale, String(x)),
     }));
+  if(name==='media'&&!bindings.paths.mediaId)return <Text style={s.body}>{mediaMessages[locale].saveFirst}</Text>;
   if (definition.format === 'date' || definition.format === 'date-time')
     return (
       <DateField
