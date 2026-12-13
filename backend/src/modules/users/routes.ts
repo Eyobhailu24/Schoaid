@@ -74,6 +74,8 @@ route({
     const recurring = await db.execute(sql `SELECT 1 FROM public.subscription WHERE "referenceId"=${user.id} AND status IN('active','trialing','past_due')`);
     if (recurring.rows.length)
         return c.json({ error: 'End your card subscription before scheduling account closure.' }, 409);
+    if ((await db.execute(sql`SELECT 1 FROM app.store_subscriptions WHERE user_id=${user.id} AND auto_renew AND ends_at>now() LIMIT 1`)).rows.length)
+        return c.json({error:'Turn off store subscription renewal before scheduling account closure.'},409);
     const admin = await db.execute(sql `SELECT 1 FROM app.user_roles WHERE user_id=${user.id} AND role_code='admin'`);
     if (admin.rows.length)
         return c.json({ error: 'Remove your Admin role before scheduling account closure.' }, 409);

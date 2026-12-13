@@ -23,6 +23,10 @@ export type Listing = {
 };
 export type CatalogPage = import('./pagination').Page<Listing>;
 export type Account = {
+    roadmaps:boolean;
+    editRoadmaps:boolean;
+    publishRoadmaps:boolean;
+    roadmapMedia:boolean;
     image?: string | null;
     knowledge: boolean;
     manageKnowledge: boolean;
@@ -50,6 +54,7 @@ export type Account = {
     refunds: boolean;
 };
 export type Application = {
+    roadmapRevisionId?:string|null;
     id: string;
     cycleId: string;
     status: string;

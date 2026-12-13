@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Locale } from '@/i18n/messages';
 import { workspaceMessages } from '@/i18n/workspace';
+import { roadmapMessages } from '@/i18n/roadmaps';
 import { locationOptions } from '@/features/account/location-options';
 import { price } from '@/features/billing/types';
 import { useAdminMutation } from '../hooks/use-admin-mutation';
@@ -27,7 +28,7 @@ function PlanForm({locale,item}:{locale:Locale;item?:BillingItem}){
     event.preventDefault();const data=new FormData(event.currentTarget);
     write.mutate({path:'/admin/billing/plans',method:item?'PUT':'POST',value:{...(item?{code:item.code}:{}),name:data.get('name'),features:data.getAll('features')}},{onSuccess:result=>{if(!item&&result.id)router.replace(base+'/'+encodeURIComponent(result.id));}});
   }}><Label className="grid gap-2">{t.name}<Input name="name" required minLength={2} maxLength={100} defaultValue={item?.name}/></Label>
-    <fieldset className="grid gap-3"><legend className="mb-3 font-medium">{t.features}</legend>{['premium_guides','document_reviews','essay_reviews'].map(feature=><Label className="flex items-center gap-2" key={feature}><Checkbox name="features" value={feature} defaultChecked={item?.features?.includes(feature)}/>{feature==='premium_guides'?t.guides:feature==='document_reviews'?w.documents:w.essays}</Label>)}</fieldset>
+    <fieldset className="grid gap-3"><legend className="mb-3 font-medium">{t.features}</legend>{['premium_guides','document_reviews','essay_reviews','application_roadmaps'].map(feature=><Label className="flex items-center gap-2" key={feature}><Checkbox name="features" value={feature} defaultChecked={item?.features?.includes(feature)}/>{feature==='application_roadmaps'?roadmapMessages[locale].title:feature==='premium_guides'?t.guides:feature==='document_reviews'?w.documents:w.essays}</Label>)}</fieldset>
     {write.error&&<p role="alert" className="text-destructive">{write.error.message}</p>}{write.isSuccess&&<p role="status" className="text-primary">{t.saved}</p>}
     <div className="flex flex-wrap gap-2"><Button disabled={write.isPending}>{t.save}</Button>{item&&<ConfirmAction locale={locale} label={t.delete} disabled={write.isPending} onConfirm={()=>write.mutate({path:'/admin/billing/plans/'+encodeURIComponent(item.id),method:'DELETE'},{onSuccess:()=>router.replace(base)})}/>}</div>
   </form>;

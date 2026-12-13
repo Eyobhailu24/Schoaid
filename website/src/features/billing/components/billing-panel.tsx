@@ -13,6 +13,7 @@ import { useQuery,useQueryClient } from '@tanstack/react-query';
 import { CreditCard,Receipt,Smartphone } from 'lucide-react';
 import { useRef,useState } from 'react';
 import { price,type Billing,type PaymentOrder,type Plans } from '../types';
+import { storeBillingMessages } from '@/i18n/store-billing';
 export function BillingPanel({ locale, plans, initial, returning, userId }: {
     locale: Locale;
     userId: string;
@@ -21,6 +22,7 @@ export function BillingPanel({ locale, plans, initial, returning, userId }: {
     returning?: string;
 }) {
     const p = portal[locale];
+    const store=storeBillingMessages[locale];
     const client=useQueryClient();
     const { data } = useQuery({ queryKey: ['billing',userId,initial.orders.page], queryFn: ({signal}) => api<Billing>('/billing?page='+initial.orders.page,{signal}), initialData: initial, staleTime:15000 });
     const [priceCode, setPriceCode] = useState('');
@@ -87,6 +89,7 @@ export function BillingPanel({ locale, plans, initial, returning, userId }: {
     }
     function openProof(order: PaymentOrder) { setManual({ id: order.id, ref: order.ref, amount: Number(order.amount) }); }
     return <div className="grid gap-4">
+    {data.storeSubscriptions?.filter(item=>item.active&&new Date(item.endsAt).getTime()>Date.now()).map(item=><Card key={item.id} className="grid gap-3 p-5"><h2 className="text-lg font-semibold">{store.title} · {store[item.provider]}</h2><p className="hint">{store.help}</p><p className="hint">{item.autoRenew?store.renewing:store.cancelled} · {store.until}: {new Intl.DateTimeFormat(locale,{dateStyle:'medium'}).format(new Date(item.endsAt))}</p><Button asChild variant="outline" className="justify-self-start"><a href={item.provider==='apple'?'https://apps.apple.com/account/subscriptions':'https://play.google.com/store/account/subscriptions'} target="_blank" rel="noreferrer">{store.manage}</a></Button></Card>)}
     {!!plans.regional?.length && <Card className="max-w-xl p-5"><Label className="label">{locale === 'am' ? 'የክፍያ ምርጫ' : 'Region and currency'}
       <FormSelect value={priceCode} onValueChange={value => { setPriceCode(value); keys.current = {}; }}>
        <FormSelectOption value="">{locale === 'am' ? 'መደበኛ ዋጋ' : 'Default price'}</FormSelectOption>

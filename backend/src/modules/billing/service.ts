@@ -42,7 +42,7 @@ export async function billingPlans() {
     };
 }
 export async function billingHistory(user: string, query: PageQuery) {
-    const [access, orders, subscriptions] = await Promise.all([
+    const [access, orders, subscriptions,storeSubscriptions] = await Promise.all([
         currentAccess(user),
         paginate(sql `SELECT o.id,o.order_ref AS ref,o.status,o.expected_amount_minor::text AS amount,o.currency,
       o.period_months AS months,(SELECT a.channel FROM app.payment_attempts a WHERE a.order_id=o.id ORDER BY a.created_at LIMIT 1) AS channel,o.expires_at AS "expiresAt",o.created_at AS "createdAt",
@@ -53,8 +53,9 @@ export async function billingHistory(user: string, query: PageQuery) {
         db.execute(sql `SELECT status,"periodEnd" AS "endsAt","cancelAtPeriodEnd" AS "cancelAtEnd"
       FROM public.subscription WHERE "referenceId"=${user} AND plan LIKE 'premium%'
       AND status IN ('active','trialing','past_due','unpaid') ORDER BY "periodEnd" DESC LIMIT 4`),
+        db.execute(sql`SELECT id,provider,product_id AS "productId",active,auto_renew AS "autoRenew",ends_at AS "endsAt" FROM app.store_subscriptions WHERE user_id=${user} ORDER BY checked_at DESC LIMIT 20`),
     ]);
-    return { access, orders, subscriptions: subscriptions.rows };
+    return { access, orders, subscriptions: subscriptions.rows,storeSubscriptions:storeSubscriptions.rows };
 }
 export async function createOrder(user: string, key: string, channel: 'manual' | 'direct', locale: 'en' | 'am', priceCode?: string) {
     const [selected] = priceCode ? (await db.execute<{
@@ -77,6 +78,8 @@ export async function createOrder(user: string, key: string, channel: 'manual' |
       AND status IN ('active','trialing','past_due') LIMIT 1`);
         if (recurring.rows.length)
             throw new HTTPException(409, { message: 'Manage your active card subscription first.' });
+        if ((await tx.execute(sql`SELECT 1 FROM app.store_subscriptions WHERE user_id=${user} AND auto_renew AND ends_at>now() LIMIT 1`)).rows.length)
+            throw new HTTPException(409,{message:'Manage your active store subscription first.'});
         const [merchant] = (await tx.execute<{
             id: string;
         }>(sql `

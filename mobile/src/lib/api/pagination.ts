@@ -1,1 +1,7 @@
-export type Page<T> = { items:T[]; total:number; page:number; pageSize:number; hasNext:boolean };
+export type Page<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasNext: boolean;
+};

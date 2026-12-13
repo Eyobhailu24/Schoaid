@@ -1,6 +1,7 @@
 'use client';
 import { accountMessages } from '@/features/account/messages';
 import { operationsMessages } from '@/i18n/operations';
+import { roadmapMessages } from '@/i18n/roadmaps';
 import { adminUi } from '@/features/admin/ui-messages';
 import { integrationMessages } from '@/i18n/integrations';
 import { messages,type Locale } from '@/i18n/messages';
@@ -66,6 +67,7 @@ export function AdminNavigation({ locale, account, children }: {
         },
         {enabled:account.catalog,path:'/discovery',label:operationsMessages[locale].discovery,Icon:BookOpenCheck},
         {enabled:account.knowledge,path:'/knowledge',label:operationsMessages[locale].knowledge,Icon:NotebookTabs},
+        {enabled:account.roadmaps,path:'/roadmaps',label:roadmapMessages[locale].title,Icon:BookOpenCheck},
         {enabled:account.automation,path:'/automation',label:operationsMessages[locale].automation,Icon:PlugZap},
         {enabled:true,path:'/profile',label:accountMessages[locale].myProfile,Icon:UserRound},
     ].filter(link => link.enabled);

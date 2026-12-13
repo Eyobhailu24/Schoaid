@@ -11,6 +11,8 @@ export async function closeDueAccounts() {
                 continue;
             if ((await tx.execute(sql `SELECT 1 FROM public.subscription WHERE "referenceId"=${id} AND status IN('active','trialing','past_due')`)).rows.length)
                 continue;
+            if ((await tx.execute(sql`SELECT 1 FROM app.store_subscriptions WHERE user_id=${id} AND auto_renew AND ends_at>now() LIMIT 1`)).rows.length)
+                continue;
             await closeAccount(tx, id);
         }
     });

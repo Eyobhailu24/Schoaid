@@ -7,6 +7,9 @@ export function integrationReadiness(): IntegrationReadiness[] {
   const definitions: Record<string, string[]> = {
     database: ['DATABASE_URL', 'BETTER_AUTH_SECRET', 'BETTER_AUTH_URL'],
     google: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
+    appleSignIn:['APPLE_SIGN_IN_CLIENT_ID','APPLE_SIGN_IN_CLIENT_SECRET'],
+    appleStore:['STORE_BILLING_ENVIRONMENT','STORE_BILLING_ENCRYPTION_KEY','APPLE_STORE_ISSUER_ID','APPLE_STORE_KEY_ID','APPLE_STORE_PRIVATE_KEY','APPLE_STORE_BUNDLE_ID','APPLE_STORE_PRODUCTS',...(env.STORE_BILLING_ENVIRONMENT==='production'?['APPLE_STORE_APP_ID']:[])],
+    googlePlay:['STORE_BILLING_ENVIRONMENT','STORE_BILLING_ENCRYPTION_KEY','GOOGLE_PLAY_SERVICE_ACCOUNT_JSON','GOOGLE_PLAY_PACKAGE_NAME','GOOGLE_PLAY_PRODUCTS','GOOGLE_PLAY_NOTIFICATION_AUDIENCE','GOOGLE_PLAY_NOTIFICATION_EMAIL'],
     facebook: ['FACEBOOK_CLIENT_ID', 'FACEBOOK_CLIENT_SECRET'],
     telegram: ['TELEGRAM_CLIENT_ID', 'TELEGRAM_CLIENT_SECRET', 'RESEND_API_KEY', 'MAIL_FROM'],
     email: ['RESEND_API_KEY', 'MAIL_FROM'],
@@ -31,6 +34,15 @@ export function integrationReadiness(): IntegrationReadiness[] {
       } catch { issues.push(`${key} is not a valid URL.`); }
     }
     if (id === 'database' && env.BETTER_AUTH_SECRET && env.BETTER_AUTH_SECRET.length < 32) issues.push('BETTER_AUTH_SECRET needs at least 32 characters.');
+    if(['appleStore','googlePlay'].includes(id)){
+      if(env.STORE_BILLING_ENVIRONMENT&&!['sandbox','production'].includes(env.STORE_BILLING_ENVIRONMENT))issues.push('STORE_BILLING_ENVIRONMENT must be sandbox or production.');
+      if(env.STORE_BILLING_ENCRYPTION_KEY&&!/^[a-f0-9]{64}$/i.test(env.STORE_BILLING_ENCRYPTION_KEY))issues.push('STORE_BILLING_ENCRYPTION_KEY must contain 32 random bytes encoded as 64 hexadecimal characters.');
+      if(env.STORE_BILLING_ALLOW_SANDBOX&&!['true','false'].includes(env.STORE_BILLING_ALLOW_SANDBOX))issues.push('STORE_BILLING_ALLOW_SANDBOX must be true or false.');
+      const name=id==='appleStore'?'APPLE_STORE_PRODUCTS':'GOOGLE_PLAY_PRODUCTS';
+      if(env[name])try{const parsed=JSON.parse(env[name]!);if(!parsed||Array.isArray(parsed)||typeof parsed!=='object'||!Object.keys(parsed).length||Object.values(parsed).some(value=>typeof value!=='string'||!/^[a-z][a-z0-9_-]{1,39}$/.test(value)))throw new Error();}catch{issues.push(name+' must map store product identifiers to existing plan codes.');}
+      if(id==='appleStore'&&env.APPLE_STORE_APP_ID&&!/^\d+$/.test(env.APPLE_STORE_APP_ID))issues.push('APPLE_STORE_APP_ID must be the numeric App Store app identifier.');
+      if(id==='googlePlay'&&env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)try{const credentials=JSON.parse(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON);if(credentials.type!=='service_account'||typeof credentials.client_email!=='string'||typeof credentials.private_key!=='string')throw new Error();}catch{issues.push('GOOGLE_PLAY_SERVICE_ACCOUNT_JSON must contain service account credentials.');}
+    }
     if (id === 'storage' && env.AWS_MODE && !['true', 'false'].includes(env.AWS_MODE)) issues.push('AWS_MODE must be true or false.');
     if (id === 'email' && env.MAIL_FROM && !/[^\s<>]+@[^\s<>]+\.[^\s<>]+/.test(env.MAIL_FROM)) issues.push('MAIL_FROM must contain a sender email address.');
     if (id === 'stripe' && env.STRIPE_PRICE_ID && !env.STRIPE_PRICE_ID.startsWith('price_')) issues.push('STRIPE_PRICE_ID must refer to a recurring Stripe price.');
@@ -58,8 +70,9 @@ export function providerCallbacks() {
   const value = process.env.BETTER_AUTH_URL || 'http://localhost:3000';
   const origin = new URL(value).origin;
   return {
-    google: `${origin}/api/auth/callback/google`, facebook: `${origin}/api/auth/callback/facebook`,
+    google: `${origin}/api/auth/callback/google`,apple:`${origin}/api/auth/callback/apple`, facebook: `${origin}/api/auth/callback/facebook`,
     telegram: `${origin}/api/auth/telegram/callback`, stripe: `${origin}/api/auth/stripe/webhook`,
     telebirr: `${origin}/api/v1/webhooks/telebirr`,
+    appleStore:`${origin}/api/v1/webhooks/apple-store`,googlePlay:`${origin}/api/v1/webhooks/google-play`,
   };
 }

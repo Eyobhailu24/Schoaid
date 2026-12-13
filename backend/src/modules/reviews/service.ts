@@ -10,7 +10,8 @@ export async function submitReview(user: string, kind: 'document' | 'essay', not
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${user},7))`);
     const [grant]=(await tx.execute<{id:string;starts_at:Date}>(sql`SELECT id,starts_at FROM app.plan_access_grants
-      WHERE user_id=${user} AND revoked_at IS NULL AND starts_at<=now() AND ends_at>now() ORDER BY starts_at DESC LIMIT 1 FOR UPDATE`)).rows;
+      WHERE user_id=${user} AND revoked_at IS NULL AND starts_at<=now() AND ends_at>now()
+      AND EXISTS(SELECT 1 FROM app.plan_features f WHERE f.plan_code=app.plan_access_grants.plan_code AND f.feature_code=${kind==='document'?'document_reviews':'essay_reviews'}) ORDER BY starts_at DESC LIMIT 1 FOR UPDATE`)).rows;
     if(!grant)throw new HTTPException(403,{message:'Premium access is required.'});
     const limit=(await reviewAllowances())[kind];
     const [usage]=(await tx.execute<{used:number}>(sql`SELECT count(*)::int AS used FROM app.review_requests
@@ -42,6 +43,7 @@ export async function reviewFile(id: string, actor: string, staff: boolean) {
   if (!item) throw new HTTPException(404, { message: 'Review file not found.' });
   return item.file_id;
 }
+export async function ownReview(id:string,user:string){const [item]=(await db.execute(sql`SELECT r.id,r.kind,r.notes,r.status,r.created_at AS "createdAt",f.body AS feedback FROM app.review_requests r LEFT JOIN app.review_feedback f ON f.request_id=r.id WHERE r.id=${id} AND r.user_id=${user}`)).rows;if(!item)throw new HTTPException(404,{message:'Review not found.'});return item;}
 
 export async function writeReview(id: string, actor: string, feedback?: string) {
   await db.transaction(async (tx) => {

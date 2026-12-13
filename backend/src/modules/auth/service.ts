@@ -32,7 +32,7 @@ export const auth = betterAuth({
                 } } } },
     baseURL: env.BETTER_AUTH_URL,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: ['escholar://'],
+    trustedOrigins: ['escholar://',...(process.env.APPLE_SIGN_IN_CLIENT_ID?.trim()?['https://appleid.apple.com']:[])],
     user: {changeEmail:{
         enabled:emailEnabled(),updateEmailWithoutVerification:false,
         sendChangeEmailConfirmation:async({user,newEmail,url})=>deliverEmail(user.email,'Confirm your Schoaid email change',`You requested to change your email to ${newEmail}. Confirm this request: ${url}`,randomUUID()),
@@ -54,6 +54,7 @@ export const auth = betterAuth({
             async sendVerificationOTP({ email, otp }) { await deliverEmail(email, 'Your Schoaid code', `Your code is ${otp}. It expires in 10 minutes.`, randomUUID()); },
         }), ...stripePlugins(), ...telegramPlugins()],
     socialProviders: {
+        ...(process.env.APPLE_SIGN_IN_CLIENT_ID?.trim()&&process.env.APPLE_SIGN_IN_CLIENT_SECRET?.trim()?{apple:{clientId:process.env.APPLE_SIGN_IN_CLIENT_ID.trim(),clientSecret:process.env.APPLE_SIGN_IN_CLIENT_SECRET.trim()}}:{}),
         ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
             ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
             : {}),

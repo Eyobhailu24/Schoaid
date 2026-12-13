@@ -29,12 +29,12 @@ route({
     if (process.env.TRUST_PROXY === 'true')
         visitor = c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim() || visitor;
     c.header('Cache-Control', 'no-store');
-    let viewer:'guest'|'student'|'staff'='guest';
+    let viewer:'guest'|'student'|'staff'='guest',userId:string|undefined;
     if(c.req.header('cookie')){
-      try{const user=await requireUser(c);const [row]=(await db.execute<{staff:boolean}>(sql`SELECT app.has_permission(${user.id},'staff.enter') AS staff`)).rows;viewer=row.staff?'staff':'student';}
+      try{const user=await requireUser(c);userId=user.id;const [row]=(await db.execute<{staff:boolean}>(sql`SELECT app.has_permission(${user.id},'staff.enter') AS staff`)).rows;viewer=row.staff?'staff':'student';}
       catch(error){if(!(error instanceof Error&&'status' in error&&[401,403].includes(Number(error.status))))throw error;}
     }
-    return c.json(await answerHelp(question, language, visitor,{context,viewer}));
+    return c.json(await answerHelp(question, language, visitor,{context,viewer,userId}));
 });
 route({
     method: 'post', path: '/admin/help', summary: 'Publish a help article revision', authenticated: true, input: publishHelpInput

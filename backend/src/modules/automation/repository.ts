@@ -20,14 +20,14 @@ export async function workerHealth() {
   return (await db.execute(sql`SELECT max(seen_at) AS "lastSeen",COALESCE(max(seen_at)>now()-interval '90 seconds',false) AS online FROM app.worker_heartbeats`)).rows[0];
 }
 export async function taskRecords() {
-  return (await db.execute(sql`WITH executions AS (${runRecords}),kinds AS (SELECT unnest(ARRAY['help_index','discovery_scan','receipt_ocr','payment_notice','deadline_update','cleanup','reconciliation','account_retention','discovery_retry']) AS kind)
+  return (await db.execute(sql`WITH executions AS (${runRecords}),kinds AS (SELECT unnest(ARRAY['roadmap_coverage','roadmap_media','roadmap_sources','roadmap_draft','help_index','discovery_scan','receipt_ocr','payment_notice','deadline_update','cleanup','reconciliation','account_retention','discovery_retry']) AS kind)
   SELECT k.kind AS id,k.kind,(SELECT count(*)::int FROM app.outbox_jobs j WHERE j.kind=k.kind AND completed_at IS NULL AND attempts<5) AS pending,
   (SELECT count(*)::int FROM app.outbox_jobs j WHERE j.kind=k.kind AND completed_at IS NULL AND attempts>=5) AS failed,
   latest.status,latest."startedAt",latest."completedAt",latest.error
   FROM kinds k LEFT JOIN LATERAL(SELECT * FROM executions r WHERE r.kind=k.kind ORDER BY "startedAt" DESC LIMIT 1) latest ON true`)).rows;
 }
 export function tasksList(query:ListQuery) {
-  return listPage(sql`WITH executions AS (${runRecords}),kinds AS (SELECT unnest(ARRAY['help_index','discovery_scan','receipt_ocr','payment_notice','deadline_update','cleanup','reconciliation','account_retention','discovery_retry']) AS kind)
+  return listPage(sql`WITH executions AS (${runRecords}),kinds AS (SELECT unnest(ARRAY['roadmap_coverage','roadmap_media','roadmap_sources','roadmap_draft','help_index','discovery_scan','receipt_ocr','payment_notice','deadline_update','cleanup','reconciliation','account_retention','discovery_retry']) AS kind)
     SELECT k.kind AS id,k.kind,latest.status,latest."startedAt",latest.error FROM kinds k
     LEFT JOIN LATERAL(SELECT status,"startedAt",error FROM executions r WHERE r.kind=k.kind ORDER BY "startedAt" DESC LIMIT 1) latest ON true`,
     query,['kind','status','startedAt'],['kind'],'status');

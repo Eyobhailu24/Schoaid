@@ -8,7 +8,12 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-video",
+      "expo-image",
+      "expo-font",
+      "expo-iap",
+      "@react-native-community/datetimepicker"
     ],
     "ios": {
       "bundleIdentifier": "app.escholar.mobile",

@@ -1,3 +1,4 @@
+import {roadmapEvidence} from '../roadmaps/assistant.ts';
 import { sql } from 'drizzle-orm';
 import { HTTPException } from 'hono/http-exception';
 import { createHmac } from 'node:crypto';
@@ -5,7 +6,7 @@ import { db } from '../../db/client.ts';
 import { paginate, type PageQuery } from '../../routes/pagination.ts';
 import { generateHelp } from '../../integrations/xkiro.ts';
 import { knowledgeSettings } from '../knowledge/settings.ts';
-import { cleanHelpText,currentHelpFacts,helpSource,retrieveHelp,type HelpContext } from './retrieval.ts';
+import { cleanHelpText,currentHelpFacts,helpSource,retrieveHelp,isWebsiteQuestion,type HelpContext } from './retrieval.ts';
 import { destination,destinationLabel,destinationUrl,type Viewer } from '../knowledge/destinations.ts';
 type Article = {
     slug: string;
@@ -63,15 +64,17 @@ async function budget(key: string, limits: number, seconds: number) {
   `)).rows;
     return bucket.hits <= limits;
 }
-export async function answerHelp(raw:string,locale:'en'|'am',visitor:string,options:{generate?:boolean;diagnostics?:boolean;context?:HelpContext;viewer?:Viewer}={}) {
+export async function answerHelp(raw:string,locale:'en'|'am',visitor:string,options:{generate?:boolean;diagnostics?:boolean;context?:HelpContext;viewer?:Viewer;userId?:string}={}) {
  const digest=createHmac('sha256',process.env.BETTER_AUTH_SECRET||'development').update(visitor).digest('hex');
  if(!await budget(`visitor:${digest}`,10,60))throw new HTTPException(429,{message:locale==='am'?'\u1260\u12a0\u1295\u12f5 \u12f0\u1242\u1243 \u12a5\u1295\u12f0\u1308\u1293 \u12ed\u121e\u12ad\u1229\u1362':'Please try again in a minute.'});
  const question=cleanHelpText(raw),viewer=options.viewer??'guest';
  const context:HelpContext={...options.context,history:options.context?.history?.slice(-8).map(entry=>({...entry,text:cleanHelpText(entry.text)}))};
- const ranked=await retrieveHelp(question,locale,context);
- const source=(entry:typeof ranked[number])=>helpSource(entry,locale,viewer);
+ const websiteQuestion=isWebsiteQuestion(question);
+ const stepEvidence=context.roadmap&&!websiteQuestion&&options.userId?await roadmapEvidence(options.userId,context.roadmap.applicationId,context.roadmap.stepId,locale):undefined;
+ const ranked=context.roadmap&&!websiteQuestion?(stepEvidence?[stepEvidence]:[]):await retrieveHelp(question,locale,context);
+ const source=(entry:typeof ranked[number])=>'url' in entry?{title:entry.title,url:entry.url}:helpSource(entry,locale,viewer);
  const diagnostic=options.diagnostics?{passages:ranked.map(entry=>({...source(entry),kind:entry.kind,text:entry.answer}))}:{};
- if(!ranked.length)return {...diagnostic,mode:'no-match',answer:locale==='am'?'\u12ed\u1205\u1295 \u1308\u1293 \u121b\u1228\u130b\u1308\u1325 \u12a0\u120d\u127b\u120d\u12a9\u121d\u1362 \u1235\u1208 Schoaid \u12a0\u1320\u1243\u1240\u121d \u1218\u1320\u12e8\u1245 \u12ed\u127d\u120b\u1209\u1362 \u12e8\u1275\u129b\u12cd \u12f0\u1228\u1303 \u120b\u12ed \u12a5\u1295\u12f0\u1270\u1278\u1308\u1229 \u12ed\u1295\u1308\u1229\u129d\u1363 \u12c8\u12ed\u121d \u12f5\u130b\u134d \u12eb\u1290\u130b\u130d\u1229\u1362':"I?m not sure about that yet. I can help you use Schoaid. Tell me which page or step you are stuck on, or contact Support.",sources:[{title:locale==='am'?'\u12f5\u130b\u134d':'Contact Support',url:destinationUrl('support',locale)}],actions:[]};
+ if(!ranked.length)return {...diagnostic,mode:'no-match',answer:locale==='am'?'\u12ed\u1205\u1295 \u1308\u1293 \u121b\u1228\u130b\u1308\u1325 \u12a0\u120d\u127b\u120d\u12a9\u121d\u1362 \u1235\u1208 Schoaid \u12a0\u1320\u1243\u1240\u121d \u1218\u1320\u12e8\u1245 \u12ed\u127d\u120b\u1209\u1362 \u12e8\u1275\u129b\u12cd \u12f0\u1228\u1303 \u120b\u12ed \u12a5\u1295\u12f0\u1270\u1278\u1308\u1229 \u12ed\u1295\u1308\u1229\u129d\u1363 \u12c8\u12ed\u121d \u12f5\u130b\u134d \u12eb\u1290\u130b\u130d\u1229\u1362':"I’m not sure about that yet. I can help you use Schoaid. Tell me which page or step you are stuck on, or contact Support.",sources:[{title:locale==='am'?'\u12f5\u130b\u134d':'Contact Support',url:destinationUrl('support',locale)}],actions:[]};
  const facts=await currentHelpFacts(ranked[0].topic,locale);
  const evidence=ranked.map((entry,index)=>({title:entry.title,text:entry.answer.slice(0,1800)+(index===0&&facts?'\n'+facts:'')}));
  const settings=await knowledgeSettings();

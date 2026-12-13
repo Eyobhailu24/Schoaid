@@ -100,6 +100,8 @@ export function stripePlugins() {
                 requireEmailVerification: true,
                 authorizeReference: async ({ user, referenceId }) => user.id === referenceId,
                 getCheckoutSessionParams: async ({ user, subscription }) => {
+                    if((await db.execute(sql`SELECT 1 FROM app.store_subscriptions WHERE user_id=${user.id} AND auto_renew AND ends_at>now() LIMIT 1`)).rows.length)
+                        throw new APIError('BAD_REQUEST',{message:'Manage your active store subscription first.'});
                     if (subscription.plan.startsWith('premium-')) {
                         const available = await db.execute(sql `SELECT 1 FROM app.regional_prices WHERE code=${subscription.plan.slice(8)} AND provider='stripe' AND active`);
                         if (!available.rows.length)

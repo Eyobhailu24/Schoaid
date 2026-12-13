@@ -1,5 +1,10 @@
 // Reviewed product instructions, separate from public Help articles. Seeds never overwrite admin edits.
 export const starterGuidance=[
+ {key:'roadmaps',destination:'discover',en:['Use an application roadmap',`Open a scholarship and choose Application Roadmaps. If a reviewed roadmap is available, its overview shows the stages before you subscribe. Detailed instructions, screenshots, videos and step assistance require a plan with Application Roadmaps access.
+Sign in, choose Start my roadmap, then confirm My route details. Use Continue my roadmap to resume an applicable step. Read its instructions, follow official form links, and save your progress and private notes. Complete prerequisite steps first. Reopening a prerequisite reopens dependent steps and keeps their notes.
+You choose whether to adopt a reviewed update. Your previous revision and notes stay saved until you adopt it. If access expires, your saved progress and notes remain readable; renew access to continue paid instructions. If a roadmap is being prepared, use the free scholarship information and checklist meanwhile.`,'roadmap roadmaps application journey stages steps screenshots videos embassy resume progress premium route details update'],am:['የማመልከቻ መንገድ ካርታ መጠቀም',`ስኮላርሺፕ ከፍተው የማመልከቻ መንገድ ካርታዎችን ይምረጡ። የተገመገመ መንገድ ካርታ ካለ፣ ከመመዝገብዎ በፊት ደረጃዎቹን ማየት ይችላሉ። ዝርዝር መመሪያዎች፣ ምስሎች፣ ቪዲዮዎችና የእርምጃ እገዛ የመንገድ ካርታ መዳረሻ ያለው ዕቅድ ይፈልጋሉ።
+ይግቡ፣ መንገድ ካርታዬን ጀምር ይምረጡና የመንገዴ ዝርዝሮችን ያረጋግጡ። ለመቀጠል መንገድ ካርታዬን ቀጥል ይጠቀሙ። መመሪያዎቹን ያንብቡ፣ ይፋዊ ቅጾችን ይክፈቱና ሂደትዎንና ማስታወሻዎን ያስቀምጡ። ቅድመ እርምጃዎችን መጀመሪያ ያጠናቅቁ።
+የተገመገመ አዲስ እትም ሲመጣ መቀበል ይመርጣሉ። መዳረሻዎ ካበቃ ሂደትና ማስታወሻዎችዎ ይቀመጣሉ፤ ዝርዝር መመሪያዎቹን ለመቀጠል ያድሱ። መንገድ ካርታው በዝግጅት ላይ ከሆነ ነጻውን መረጃና ዝርዝር ይጠቀሙ።`,'መንገድ ካርታ ማመልከቻ እርምጃ ደረጃ ምስል ቪዲዮ ኤምባሲ ሂደት ቀጥል ፕሪሚየም']},
  {key:'saved',destination:'saved',en:['Save a scholarship and find it later',`1. Sign in and open a scholarship.
 2. Select Save.
 3. Open My Space → Saved to find it again.

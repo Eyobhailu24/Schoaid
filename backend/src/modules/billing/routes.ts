@@ -90,7 +90,7 @@ route({
     method: 'get',
     path: '/billing',
     summary: 'Read your payments and access',
-    query:pageQuery, response:z.object({orders:pageResponse,access:z.unknown(),subscriptions:z.array(z.unknown())}),
+    query:pageQuery, response:z.object({orders:pageResponse,access:z.unknown(),subscriptions:z.array(z.unknown()),storeSubscriptions:z.array(z.unknown())}),
     authenticated: true,
 }, async (c) => {
     const user = await requireUser(c, ownBilling);

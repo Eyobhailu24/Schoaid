@@ -1,3 +1,6 @@
+import {processMedia,cleanupRoadmapMedia} from '../modules/roadmaps/media-service.ts';
+import {processCoverage} from '../modules/roadmaps/templates.ts';
+import {checkRoadmapSources,draftRoadmap,scheduleRoadmapSources} from '../modules/roadmaps/jobs.ts';
 import { safeJobError,trackedRun } from '../modules/automation/service.ts';
 import { indexHelp } from '../modules/help/service.ts';
 import { sql } from 'drizzle-orm';
@@ -8,6 +11,7 @@ import { removeBlob, type StorageProvider } from '../integrations/storage.ts';
 import { deliverEmail } from '../integrations/email.ts';
 import { reconcileTelebirr } from '../modules/billing/service.ts';
 import { telebirrDirectEnabled } from '../integrations/telebirr.ts';
+import { reconcileStoreSubscriptions } from '../modules/store-billing/service.ts';
 
 type Job = { id: string; kind: string; payload: Record<string, string>; attempts: number };
 
@@ -26,7 +30,11 @@ export async function consumeJobs(helpOnly=false) {
   for (const job of rows) {
     try {
       await trackedRun(job.kind,async()=>{
-      if(job.kind==='discovery_scan'){
+      if(job.kind==='roadmap_media'){await processMedia(job.payload.mediaId,job.payload.sourceId);
+      } else if(job.kind==='roadmap_coverage'){await processCoverage(job.payload.actorId,job.id);
+      } else if(job.kind==='roadmap_sources'){await checkRoadmapSources(job.payload.roadmapId,job.payload.sourceId,job.payload.url,job.id);
+      } else if(job.kind==='roadmap_draft'){await draftRoadmap(job.payload.roadmapId,Number(job.payload.version),job.payload.actorId);
+      } else if(job.kind==='discovery_scan'){
         if(!await runDiscovery(true)) throw new Error('A discovery run is already active.');
       } else if(job.kind==='help_index'){
         await indexHelp(job.payload.revisionId);
@@ -67,6 +75,8 @@ ${new URL('/'+user.locale+'/billing',process.env.BETTER_AUTH_URL).href}`,job.id)
 }
 
 export async function cleanup() {
+  await scheduleRoadmapSources();
+  await cleanupRoadmapMedia();
   await db.execute(sql`UPDATE app.files SET status='pending' WHERE status='scanning' AND expires_at<now()`);
   await db.execute(sql`UPDATE app.payment_orders SET status='expired' WHERE status='pending' AND expires_at<now()-interval '1 day'`);
   const { rows } = await db.execute<{ id: string; provider: StorageProvider; bucket: string; key: string }>(sql`
@@ -83,6 +93,7 @@ export async function cleanup() {
 }
 
 export async function reconcileRecent() {
+  await reconcileStoreSubscriptions();
   if (!telebirrDirectEnabled()) return;
   const { rows } = await db.execute<{ order_ref: string }>(sql`SELECT o.order_ref FROM app.payment_orders o
     JOIN app.payment_attempts a ON a.order_id=o.id AND a.channel='direct' AND a.status='pending'

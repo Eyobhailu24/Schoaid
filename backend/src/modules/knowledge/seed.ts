@@ -12,3 +12,7 @@ export async function seedPlatformGuidance(){
   }
  });return added;
 }
+export async function seedRoadmapGuidanceDrafts(){
+ const entry=starterGuidance.find(item=>item.key==='roadmaps')!;
+ for(const locale of ['en','am'] as const){const [title,body,keywords]=entry[locale];await db.execute(sql`INSERT INTO app.platform_guidance(seed_key,locale,title,body,keywords,destination) VALUES(${entry.key},${locale},${title},${body},${keywords},${entry.destination}) ON CONFLICT(seed_key,locale) DO NOTHING`);}
+}

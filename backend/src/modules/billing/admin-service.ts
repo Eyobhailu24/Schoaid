@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception';
 import { z } from 'zod';
 import { db } from '../../db/client.ts';
 import { listPage,type ListQuery } from '../../routes/list.ts';
-export const planInput = z.object({ code: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/), name: z.string().trim().min(2).max(100), features: z.array(z.enum(['premium_guides', 'document_reviews', 'essay_reviews'])).max(3) });
+export const planInput = z.object({ code: z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/), name: z.string().trim().min(2).max(100), features: z.array(z.enum(['premium_guides', 'document_reviews', 'essay_reviews', 'application_roadmaps'])).max(4) });
 export const createPlanInput=planInput.omit({code:true});
 export type BillingCollection = 'plans' | 'prices' | 'adjustments' | 'reconciliation' | 'orders';
 function billingSource(kind: BillingCollection) {

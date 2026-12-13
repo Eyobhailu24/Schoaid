@@ -2,10 +2,10 @@ import { api } from '@/lib/api/client';
 import type { Locale } from '@/i18n/messages';
 export type HelpReply={answer:string;mode:string;sources:{title:string;url:string}[];actions?:{title:string;url:string}[]};
 export type ConversationMessage={id:string;role:'user'|'assistant';text:string;sources?:HelpReply['sources'];actions?:HelpReply['actions']};
-export function requestHelp(question:string,locale:Locale,context:{page?:string;history:{role:'user'|'assistant';text:string}[]},signal:AbortSignal){
+export function requestHelp(question:string,locale:Locale,context:{page?:string;roadmap?:{applicationId:string;stepId:string};history:{role:'user'|'assistant';text:string}[]},signal:AbortSignal){
  return api<HelpReply>('/help/chat',{method:'POST',body:JSON.stringify({question,locale,context}),signal});
 }
-// Only route categories are sent as context; URLs, record IDs, queries and form values stay out.
+// General context contains only route categories. Roadmap requests separately identify an owned step.
 export function helpPage(pathname:string):string{
  const path=pathname.replace(/^\/(en|am)(?=\/|$)/,'').split('/').filter(Boolean);
  if(!path.length)return 'home';

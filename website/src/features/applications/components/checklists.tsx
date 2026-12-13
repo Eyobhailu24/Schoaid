@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useApplications, workspaceKey } from '../hooks/use-workspace';
+import { roadmapMessages } from '@/i18n/roadmaps';
 import { messages, type Locale } from '@/i18n/messages';
 import { api } from '@/lib/api/client';
 import type { Page } from '@/lib/api/pagination';
@@ -49,6 +50,7 @@ export function Checklists({ userId, initial, locale, application }: { userId: s
           <h2 className="text-xl font-semibold"><Link href={`/${locale}/scholarships/${application.cycleId}`} className="hover:underline">{application.title}</Link></h2>
           <span className="rounded-full bg-secondary px-3 py-1 text-sm text-brand">{count}/{application.tasks.length} {m.completed}</span>
         </div>
+        <Button asChild variant="outline" className="mt-4"><Link href={application.roadmapRevisionId?`/${locale}/applications/${application.id}/roadmap`:`/${locale}/scholarships/${application.cycleId}/roadmap`}>{roadmapMessages[locale].view}</Link></Button>
         <Progress className="mt-4 h-1.5 bg-secondary" value={application.tasks.length?count/application.tasks.length*100:0} aria-label={m.completed}/>
         <ul className="mt-4 grid divide-y divide-line">
           {application.tasks.map((task) => <li key={task.id}>

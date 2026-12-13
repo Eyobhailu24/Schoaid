@@ -35,7 +35,7 @@ function matchingSignature(bytes: Buffer, mime: string) {
   }
 }
 
-async function malwareScan(bytes: Buffer) {
+export async function malwareScan(bytes: Buffer, timeout = 10000) {
   const endpoint = process.env.FILE_SCAN_URL?.trim();
   if (!endpoint) return false;
   const url = new URL(endpoint);
@@ -45,7 +45,7 @@ async function malwareScan(bytes: Buffer) {
   const response = await fetch(url, {
     method: 'POST', headers: { 'content-type': 'application/octet-stream',
       ...(process.env.FILE_SCAN_TOKEN ? { Authorization: `Bearer ${process.env.FILE_SCAN_TOKEN}` } : {}) },
-    body: new Uint8Array(bytes), signal: AbortSignal.timeout(10000), redirect: 'error',
+    body: new Uint8Array(bytes), signal: AbortSignal.timeout(timeout), redirect: 'error',
   });
   if (!response.ok) throw new HTTPException(503, { message: 'File scanning is temporarily unavailable.' });
   const result = await response.json();

@@ -35,7 +35,7 @@ export async function startApplication(userId: string, cycleId: string, locale =
 
 export async function listApplications(userId: string, locale: string, query: PageQuery, applicationId?: string) {
   return paginate(sql`
-    SELECT a.id, a.cycle_id AS "cycleId", a.status,a.notes,a.updated_at AS "updatedAt",a.requirements_snapshot AS snapshot,a.guide_revision_id AS "guideRevisionId", t.title, c.official_url AS "officialUrl",
+    SELECT (SELECT revision_id FROM app.application_roadmaps WHERE application_id=a.id) AS "roadmapRevisionId",a.id, a.cycle_id AS "cycleId", a.status,a.notes,a.updated_at AS "updatedAt",a.requirements_snapshot AS snapshot,a.guide_revision_id AS "guideRevisionId", t.title, c.official_url AS "officialUrl",
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object('id', task.id, 'key', task.step_key, 'title', task.title,
           'complete', task.completed_at IS NOT NULL) ORDER BY task.step_key, task.id)

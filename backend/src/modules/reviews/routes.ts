@@ -8,7 +8,7 @@ import { registerRoute } from '../../routes/register.ts';
 import { privateDownload } from '../uploads/service.ts';
 import { deleteReview,listReviewers,listReviews,manageReview,readReview } from './admin-service.ts';
 import { id,responseInput,reviewInput,staff } from './schemas.ts';
-import { reviewFile,reviews,submitReview,writeReview } from './service.ts';
+import { ownReview,reviewFile,reviews,submitReview,writeReview } from './service.ts';
 export const reviewsRoutes = new Hono();
 const route = registerRoute(reviewsRoutes);
 route({
@@ -57,6 +57,9 @@ route({
     const input = await body(c, reviewInput);
     return c.json(await submitReview(user.id, input.kind, input.notes, input.fileId));
 });
+route({
+    method:'get',path:'/review-requests/:id',summary:'Read one review belonging to your account',authenticated:true
+},async c=>{const user=await requireUser(c);return c.json(await ownReview(valid(id,c.req.param('id')),user.id));});
 route({
     method: 'get', path: '/review-requests/:id/file', summary: 'Download your review file', authenticated: true
 }, async (c) => {

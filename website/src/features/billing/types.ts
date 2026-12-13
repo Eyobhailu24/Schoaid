@@ -38,6 +38,7 @@ export type PaymentOrder = {
     channel?: 'direct' | 'manual';
 };
 export type Billing = {
+    storeSubscriptions?:{id:string;provider:'apple'|'google';productId:string;active:boolean;autoRenew:boolean;endsAt:string}[];
     access: {
         active: boolean;
         endsAt: string | null;

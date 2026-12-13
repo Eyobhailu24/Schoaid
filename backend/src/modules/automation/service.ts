@@ -5,7 +5,7 @@ import { workerHealth, taskRecords, jobRecords,runRecords } from './repository.t
 import { integrationReadiness } from '../../config/integrations.ts';
 export async function automationOverview() {
   const [worker,tasks,counts] = await Promise.all([workerHealth(),taskRecords(),db.execute(sql`WITH records AS (${jobRecords}) SELECT status,count(*)::int AS count FROM records GROUP BY status`)]);
-  return {worker,tasks,counts:counts.rows,providers:integrationReadiness().filter(item=>['email','ocr','help','storage','telebirr'].includes(item.id)).map(({id,status})=>({id,status}))};
+  return {worker,tasks,counts:counts.rows,providers:integrationReadiness().filter(item=>['email','ocr','help','storage','telebirr','appleStore','googlePlay'].includes(item.id)).map(({id,status})=>({id,status}))};
 }
 export async function readJob(id: string) {
   const [job] = (await db.execute(sql`WITH records AS (${jobRecords}) SELECT * FROM records WHERE id=${id}`)).rows;
@@ -24,7 +24,7 @@ export async function retryJob(id: string, actor: string) {
     const result = await tx.execute(sql`UPDATE app.outbox_jobs SET attempts=0,run_at=now(),last_error=NULL
       WHERE id=${id} AND completed_at IS NULL AND attempts>0 AND last_error IS NOT NULL
       AND (lease_expires_at IS NULL OR lease_expires_at<now())
-      AND kind IN('help_index','discovery_scan','receipt_ocr','payment_notice','deadline_update') RETURNING id`);
+      AND kind IN('roadmap_coverage','roadmap_media','roadmap_sources','roadmap_draft','help_index','discovery_scan','receipt_ocr','payment_notice','deadline_update') RETURNING id`);
     if(!result.rows.length) throw new HTTPException(409,{message:'Only failed or retrying, unleased jobs can be retried.'});
     await tx.execute(sql`INSERT INTO app.audit_log(actor_user_id,action,target_type,target_id) VALUES(${actor},'automation.retried','job',${id})`);
   });

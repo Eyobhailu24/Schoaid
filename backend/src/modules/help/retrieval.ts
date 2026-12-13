@@ -4,12 +4,13 @@ import { destination,destinationUrl,type Destination,type Viewer } from '../know
 import { emailPasswordEnabled } from '../../config/env.ts';
 import { emailEnabled } from '../../integrations/email.ts';
 export type Passage={id:string;title:string;answer:string;locale:string;kind:'platform'|'article';destination:string|null;slug:string|null;topic:string|null};
-export type HelpContext={page?:Destination;history?:{role:'user'|'assistant';text:string}[]};
+export type HelpContext={page?:Destination;roadmap?:{applicationId:string;stepId:string};history?:{role:'user'|'assistant';text:string}[]};
 export function cleanHelpText(text:string){return text.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'[email removed]').replace(/https?:\/\/\S+/gi,'[link removed]').replace(/\b\d{6,}\b/g,'[number removed]').replace(/((?:password|passcode|otp|secret|token)\s*(?:is|:|=)\s*)\S+/gi,'$1[secret removed]');}
 const stop=new Set('a an about am are as at and be can could do does for from has have how i in is it me my of on or our should that the this to was we what when where which who why will with would you your website schoaid please help removed email number link'.split(' ').concat(['እንዴት','ምን','ነው','የት','እኔ','እና','እፈልጋለሁ']));
 const typo:Record<string,string>={pasword:'password',passwrod:'password',passward:'password',pass:'password',scholarhips:'scholarship',scholarships:'scholarship',log:'login',schoaid:'schoaid'};
 export function topicHint(text:string){
  const q=text.toLowerCase();
+ if(/(?:road\s?maps?|application journey|መንገድ ካርታ)/iu.test(q))return 'roadmaps';
  if(/(?:new here|new to|getting started|get started|first time|beginner|where to start|ጀማሪ|የት ልጀምር)/u.test(q))return 'about';
  if(/(?:forgot|reset|recover|can.?t remember|don.?t remember|ረሳሁ|ረሱ|መመለስ)/u.test(q)&&/(?:pass|login|sign|access|ቃል|ቃሌ|መግባት)/u.test(q))return 'password-reset';
  if(/(?:password|pasword|passwrod|passward|pass word|ይለፍ|ፓስዎርድ)/u.test(q)&&/(?:change|update|edit|new|ቀይር|መቀየር|ልቀይር|ማዘመን)/u.test(q))return 'password-change';
@@ -24,11 +25,18 @@ export function topicHint(text:string){
  if(/(?:my space|dashboard|workspace|የእኔ ቦታ|ዳሽቦርድ)/u.test(q))return 'workspace';
  if(/(?:save|saved|bookmark|favourite|favorite|አስቀምጥ|ያስቀመጥ|ላስቀምጥ|ማስቀመጥ|የተቀመጡ)/u.test(q))return 'saved';
  if(/(?:review|feedback|essay|ግምገማ|አስተያየት)/u.test(q))return 'reviews';
+ if(/(?:road\s?maps?|application journey|መንገድ ካርታ)/iu.test(q))return 'roadmaps';
  if(/(?:apply|application|checklist|ማመልከቻ|ተግባር)/u.test(q))return 'applications';
  if(/(?:price|cost|how much|premium|ዋጋ|ስንት|ፕሪሚየም)/u.test(q)&&!/(?:review|feedback|refund|document|essay|ግምገማ)/u.test(q))return 'premium';
  return undefined;
 }
 export function isFollowUp(text:string){return /^(?:where (?:is|do i find) (?:it|that)|how (?:do i do that|exactly)|(?:can you )?explain (?:more|that)|tell me more|what (?:next|if|about (?:that|it|my password))|and |it (?:does|is)|i (?:don.?t|can.?t)|የት ነው|የት ላግኝ|ከዚያ|እንዴት ነው)/iu.test(text.trim());}
+export function isWebsiteQuestion(question:string){
+ const topic=topicHint(question);
+ if(topic&&['about','password-reset','password-change','account-details','appearance','closure','sessions','workspace','saved','reviews','premium'].includes(topic))return true;
+ if(topic==='roadmaps')return /(?:what is .*roadmap|where.*roadmap|how.*(?:start|find|open|access|resume).*roadmap|roadmap.*(?:feature|access|subscription|expire)|መንገድ ካርታ.*(?:ምን|የት|ልጀምር|መጀመር|መቀጠል))/iu.test(question);
+ return topic==='billing'&&/(?:premium|subscription|telebirr|schoaid|receipt|ደረሰኝ|ቴሌብር)/iu.test(question);
+}
 export async function retrieveHelp(question:string,locale:string,context:HelpContext={}){
  const previous=context.history?.filter(entry=>entry.role==='user').slice(-2).map(entry=>cleanHelpText(entry.text)).join(' ')??'';
  const input=isFollowUp(question)?question+' '+(previous||context.page||''):question;

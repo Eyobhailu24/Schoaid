@@ -1,3 +1,5 @@
+import { roadmapRoutes } from '../modules/roadmaps/routes.ts';
+import { storeBillingRoutes } from '../modules/store-billing/routes.ts';
 import { Hono } from 'hono';
 import { automationRoutes } from '../modules/automation/routes.ts';
 import { knowledgeRoutes } from '../modules/knowledge/routes.ts';
@@ -18,6 +20,8 @@ import { uploadsRoutes } from '../modules/uploads/routes.ts';
 import { usersRoutes } from '../modules/users/routes.ts';
 import { openApi } from './openapi.ts';
 export const v1 = new Hono();
+v1.route('/',storeBillingRoutes);
+v1.route('/',roadmapRoutes);
 v1.route('/',automationRoutes);
 v1.route('/',knowledgeRoutes);
 v1.route('/', accountRoutes);

@@ -37,38 +37,43 @@ export function uploadUrl(address: BlobAddress, mime: string) {
   }), { expiresIn: 300, signableHeaders: new Set(['content-type', 'if-none-match']) });
 }
 
-export function downloadUrl(address: BlobAddress, mime: string) {
+export function downloadUrl(address: BlobAddress, mime: string, inline = false) {
   return getSignedUrl(storageClient(address.provider), new GetObjectCommand({
-    Bucket: address.bucket, Key: address.key, ResponseContentType: mime, ResponseContentDisposition: 'attachment',
+    Bucket: address.bucket, Key: address.key, ResponseContentType: mime, ResponseContentDisposition: inline ? 'inline' : 'attachment',
     ResponseCacheControl: 'private, no-store',
-  }), { expiresIn: 60 });
+  }), { expiresIn: inline ? 300 : 60 });
 }
 
-export async function readBlob(address: BlobAddress, size?: number) {
+export async function readBlob(address: BlobAddress, size?: number, limit = maxUploadBytes) {
   const client = storageClient(address.provider);
   const head = await client.send(new HeadObjectCommand({ Bucket: address.bucket, Key: address.key }), { abortSignal: AbortSignal.timeout(8000) });
-  if (!head.ContentLength || head.ContentLength > maxUploadBytes || (size && head.ContentLength !== size)) {
+  if (!head.ContentLength || head.ContentLength > limit || (size && head.ContentLength !== size)) {
     throw new HTTPException(400, { message: 'The uploaded file has an unexpected size.' });
   }
   const response = await client.send(new GetObjectCommand({
     Bucket: address.bucket, Key: address.key, IfMatch: head.ETag,
-  }), { abortSignal: AbortSignal.timeout(10000) });
+  }), { abortSignal: AbortSignal.timeout(limit > maxUploadBytes ? 60000 : 10000) });
   if (!response.Body) throw new HTTPException(404, { message: 'File missing.' });
   const parts: Buffer[] = [];
   let total = 0;
   for await (const raw of response.Body as AsyncIterable<Uint8Array>) {
     total += raw.byteLength;
-    if (total > head.ContentLength || total > maxUploadBytes) throw new HTTPException(400, { message: 'File exceeds the permitted size.' });
+    if (total > head.ContentLength || total > limit) throw new HTTPException(400, { message: 'File exceeds the permitted size.' });
     parts.push(Buffer.from(raw));
   }
   if (total !== head.ContentLength) throw new HTTPException(400, { message: 'Upload is incomplete.' });
   return Buffer.concat(parts);
 }
 
-export async function sealBlob(address: BlobAddress, mime: string, content: Buffer) {
+export async function sealedBlobMatches(address:BlobAddress,size:number,sha256:string){
+  const head=await storageClient(address.provider).send(new HeadObjectCommand({Bucket:address.bucket,Key:address.key}),{abortSignal:AbortSignal.timeout(8000)});
+  return head.ContentLength===size&&head.Metadata?.sha256===sha256;
+}
+
+export async function sealBlob(address: BlobAddress, mime: string, content: Buffer,sha256?:string) {
   await storageClient(address.provider).send(new PutObjectCommand({
-    Bucket: address.bucket, Key: address.key, ContentType: mime, Body: content, IfNoneMatch: '*',
-  }), { abortSignal: AbortSignal.timeout(10000) });
+    Bucket: address.bucket, Key: address.key, ContentType: mime, Body: content, IfNoneMatch: '*',...(sha256?{Metadata:{sha256}}:{}),
+  }), { abortSignal: AbortSignal.timeout(content.length > maxUploadBytes ? 60000 : 10000) });
 }
 
 export async function removeBlob(address: BlobAddress) {

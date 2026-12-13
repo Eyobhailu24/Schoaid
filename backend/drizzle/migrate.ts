@@ -20,6 +20,12 @@ const migrations = [
     ['0008_admin_plan_prices', './0008_admin_plan_prices.sql'],
     ['0009_knowledge_automation', './0009_knowledge_automation.sql'],
     ['0010_platform_guidance', './0010_platform_guidance.sql'],
+    ['0011_application_roadmaps', './0011_application_roadmaps.sql'],
+    ['0012_roadmap_source_versions', './0012_roadmap_source_versions.sql'],
+    ['0013_store_subscriptions', './0013_store_subscriptions.sql'],
+    ['0014_store_verification_order', './0014_store_verification_order.sql'],
+    ['0015_native_telegram_link', './0015_native_telegram_link.sql'],
+    ['0016_native_link_session', './0016_native_link_session.sql'],
 ] as const;
 try {
     await db.transaction(async (tx) => {

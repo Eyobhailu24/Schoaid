@@ -13,6 +13,7 @@ import { serverApi } from '@/lib/api/server';
 import type { Listing } from '@/lib/api/types';
 import { publishedListing } from '@/lib/api/catalog';
 import { publicMetadata } from '@/lib/seo';
+import { roadmapMessages } from '@/i18n/roadmaps';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale: language, id } = await params; const locale = requireLocale(language);
@@ -42,6 +43,7 @@ export default async function ScholarshipDetails({ params }: { params: Promise<{
       <Card asChild><aside className="panel flex flex-col gap-4 self-start">
         <div><h2 className="text-lg font-semibold">{m.deadline}</h2><p className="mt-1 text-muted-foreground">{item.deadline ? dateLabel(item.deadline, locale) : m.noDeadline}</p></div>
         <ListingActions id={item.id} locale={locale} />
+        <Button asChild variant="outline"><Link href={`/${locale}/scholarships/${item.id}/roadmap`}>{roadmapMessages[locale].title}</Link></Button>
         <Button asChild variant="outline"><a href={item.applicationUrl || item.officialUrl} rel="noopener noreferrer" target="_blank">{m.officialApply}<ArrowUpRight size={16} /></a></Button>
         <a className="text-sm text-brand underline" href={item.officialUrl} rel="noopener noreferrer" target="_blank">{m.source}</a>
         {item.verifiedOn && <p className="hint">{m.verified} · {dateLabel(item.verifiedOn, locale)}</p>}

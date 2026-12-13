@@ -19,6 +19,7 @@ app.get('/api/v1/auth-providers', (c) => c.json({
     emailPassword: emailPasswordEnabled,
     emailOtp: emailEnabled(),
     google: Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),
+    apple:Boolean(process.env.APPLE_SIGN_IN_CLIENT_ID?.trim()&&process.env.APPLE_SIGN_IN_CLIENT_SECRET?.trim()),
     facebook: Boolean(process.env.FACEBOOK_CLIENT_ID && process.env.FACEBOOK_CLIENT_SECRET),
     telegram: telegramEnabled,
 }));
@@ -40,7 +41,7 @@ app.post('/api/v1/webhooks/telebirr', async (c) => {
     return c.text('success');
 });
 app.use('/api/v1/*', async (c, next) => {
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && ![origin, 'escholar://'].includes(c.req.header('origin') || '')) {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !['/api/v1/webhooks/apple-store','/api/v1/webhooks/google-play'].includes(c.req.path) && ![origin, 'escholar://'].includes(c.req.header('origin') || '')) {
         return c.json({ error: 'Request origin is invalid.' }, 403);
     }
     await next();

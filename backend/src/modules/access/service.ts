@@ -21,6 +21,10 @@ export async function deleteAccess(kind: 'roles' | 'templates', code: string, ac
 }
 export async function getCapabilities(userId: string) {
     return (await db.execute<{
+        roadmaps: boolean;
+        editRoadmaps: boolean;
+        publishRoadmaps: boolean;
+        roadmapMedia: boolean;
         manageUsers: boolean;
         knowledge: boolean;
         manageKnowledge: boolean;
@@ -43,7 +47,11 @@ export async function getCapabilities(userId: string) {
         plans: boolean;
         refunds: boolean;
     }>(sql `
-    SELECT app.has_permission(${userId}, 'knowledge.read') AS knowledge,
+    SELECT app.has_permission(${userId}, 'roadmaps.read') AS roadmaps,
+      app.has_permission(${userId}, 'roadmaps.edit') AS "editRoadmaps",
+      app.has_permission(${userId}, 'roadmaps.publish') AS "publishRoadmaps",
+      app.has_permission(${userId}, 'roadmaps.media.manage') AS "roadmapMedia",
+      app.has_permission(${userId}, 'knowledge.read') AS knowledge,
       app.has_permission(${userId}, 'knowledge.manage') AS "manageKnowledge",
       app.has_permission(${userId}, 'automation.read') AS automation,
       app.has_permission(${userId}, 'automation.manage') AS "manageAutomation",

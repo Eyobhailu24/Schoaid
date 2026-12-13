@@ -8,7 +8,7 @@ const tokenHash=createHash('sha256').update('Bearer '+token).digest();
 async function scan(bytes:Buffer):Promise<boolean>{
  return new Promise((resolve,reject)=>{
   const socket=createConnection({host:process.env.CLAMAV_HOST||'127.0.0.1',port:Number(process.env.CLAMAV_PORT)||3310});
-  socket.setTimeout(20000,()=>socket.destroy(new Error('Scan timed out.')));
+  socket.setTimeout(60000,()=>socket.destroy(new Error('Scan timed out.')));
   let reply='';
   socket.on('connect',()=>{
    socket.write('zINSTREAM\0');
@@ -33,10 +33,10 @@ const server=createServer(async(req,res)=>{
  if(!timingSafeEqual(supplied,tokenHash)){res.writeHead(401).end('{}');return;}
  let size=0;const chunks:Buffer[]=[];
  try{
-  for await(const chunk of req){size+=chunk.length;if(size>10485760){res.writeHead(413).end('{}');return;}chunks.push(chunk);}
+  for await(const chunk of req){size+=chunk.length;if(size>104857600){res.writeHead(413).end('{}');return;}chunks.push(chunk);}
   if(!size){res.writeHead(400).end('{}');return;}
   res.writeHead(200).end(JSON.stringify({clean:await scan(Buffer.concat(chunks))}));
  }catch{res.writeHead(503).end(JSON.stringify({error:'Scanning unavailable.'}));}
 });
-server.requestTimeout=30000;server.headersTimeout=10000;
+server.requestTimeout=90000;server.headersTimeout=10000;
 server.listen(Number(process.env.SCAN_PORT)||4100,'0.0.0.0');
