@@ -39,6 +39,8 @@ The catalog seed contains 20 official-source drafts. Confirm the current cycle a
 
 ### Mobile
 
+For signed builds, release artifacts, website downloads and update automation, see [Mobile releases](docs/mobile-releases.md).
+
 For social sign-in setup and uploaded/YouTube teaching media, see [Sign-in and teaching media](docs/auth-and-teaching-media.md).
 
 Copy `mobile/.env.example` to `mobile/.env`. Point `EXPO_PUBLIC_API_URL` at the Hono service HTTPS origin and `EXPO_PUBLIC_SITE_URL` at the Next.js site. For local devices, use a reachable development backend and bind Hono to the appropriate interface with `HOST`. Build a development client to test native OAuth and the `escholar` callback scheme.

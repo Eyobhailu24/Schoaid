@@ -11,3 +11,9 @@ test-results/
 mobile/.expo/
 mobile/dist/
 mobile/expo-env.d.ts
+releases/mobile/
+mobile/credentials.json
+mobile/*.jks
+mobile/*.keystore
+mobile/*.p12
+mobile/*.mobileprovision

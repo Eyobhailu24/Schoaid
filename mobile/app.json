@@ -17,11 +17,27 @@
     ],
     "ios": {
       "bundleIdentifier": "app.escholar.mobile",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.escholar.mobile"
     },
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "extra": {
+      "distribution": "store",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "0fef2d19-abae-4e01-935f-d5c9ff36da25"
+      }
+    },
+    "owner": "eyobhailu2",
+    "version": "1.0.0"
   }
 }

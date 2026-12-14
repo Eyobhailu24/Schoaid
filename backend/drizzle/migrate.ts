@@ -27,6 +27,7 @@ const migrations = [
     ['0015_native_telegram_link', './0015_native_telegram_link.sql'],
     ['0016_native_link_session', './0016_native_link_session.sql'],
     ['0017_teaching_media', './0017_teaching_media.sql'],
+    ['0018_mobile_releases', './0018_mobile_releases.sql'],
 ] as const;
 try {
     await db.transaction(async (tx) => {

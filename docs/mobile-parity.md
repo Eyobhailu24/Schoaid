@@ -42,7 +42,7 @@ npx eas-cli build --profile direct --platform android
 - `direct`: a separate Android APK with the existing Stripe and Telebirr payment flows. It shares account access with the website and store builds.
 - `production` is an alias for the store profile; `preview` is an alias for the direct Android profile. The existing development profile remains available.
 
-The profiles currently use the existing application identifier `app.escholar.mobile` and scheme `escholar`. Keep signing credentials consistent for updates. A direct APK and the Play version with the same identifier are alternative installations, rather than two independently installed apps. Keep `APP_DISTRIBUTION` fixed for a binary; distribution-specific runtime versions prevent accidental reuse if OTA updates are configured later.
+The profiles currently use the existing application identifier `app.escholar.mobile` and scheme `escholar`. Keep signing credentials consistent for updates. A direct APK and the Play version with the same identifier are alternative installations, rather than two independently installed apps. Keep `APP_DISTRIBUTION` fixed for a binary; separate direct/store update channels and fingerprint runtime compatibility prevent incompatible OTA updates. See [mobile releases](mobile-releases.md) for build and update commands.
 
 Native controls, media and store modules require signed device builds. JavaScript export is a bundling check, not an APK/IPA or store submission.
 

@@ -19,6 +19,7 @@
     "admin:grant": "node --env-file-if-exists=.env src/modules/access/bootstrap.ts",
     "providers:check": "node --env-file-if-exists=.env src/commands/check-integrations.ts",
     "help:evaluate": "node --env-file-if-exists=.env src/commands/evaluate-help.ts",
+    "mobile:publish": "node --env-file-if-exists=.env src/commands/publish-mobile-release.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

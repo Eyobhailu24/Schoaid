@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Compass, Globe2, Mail } from 'lucide-react';
 import type { Locale } from '@/i18n/messages';
+import { downloadMessages } from '@/i18n/downloads';
 import { siteMessages } from '@/i18n/site';
 import { Logo } from './logo';
 import { Button } from './ui/button';
@@ -14,7 +15,7 @@ export function SiteFooter({ locale, email, year }: { locale: Locale; email: str
   if (pathname.startsWith(`/${locale}/admin`)) return null;
   const t = siteMessages[locale];
   const groups = [
-    { title: t.explore, links: [[t.scholarships, '#scholarships'], [t.guides, '/guides'], [t.premium, '/pricing']] },
+    { title: t.explore, links: [[t.scholarships, '#scholarships'], [t.guides, '/guides'], [t.premium, '/pricing'],[downloadMessages[locale].nav,'/download']] },
     { title: t.workspace, links: [[t.dashboard, '/dashboard'], [t.saved, '/saved'], [t.applications, '/applications']] },
     { title: t.support, links: [[t.help, '/help'], [t.contact, '/support'], [t.refunds, '/refunds']] },
   ];

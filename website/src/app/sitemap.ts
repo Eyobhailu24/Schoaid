@@ -5,7 +5,7 @@ import { serverApi } from '@/lib/api/server';
 
 export const dynamic = 'force-dynamic';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ['', '/guides', '/help', '/pricing', '/support', ...(policiesApproved ? ['/privacy', '/terms', '/refunds'] : [])];
+  const pages = ['', '/guides', '/help', '/pricing', '/download', '/support', ...(policiesApproved ? ['/privacy', '/terms', '/refunds'] : [])];
   for (let page=1; page<=10000; page++) {
     const guides = await serverApi<Page<{ slug: string }>>('/guides?locale=en&pageSize=100&page='+page);
     pages.push(...guides.items.map(guide => `/guides/${encodeURIComponent(guide.slug)}`));

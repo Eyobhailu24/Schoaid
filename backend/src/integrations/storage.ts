@@ -1,5 +1,6 @@
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { createReadStream } from 'node:fs';
 import { HTTPException } from 'hono/http-exception';
 
 export type StorageProvider = 'aws_s3' | 'cloudflare_r2';
@@ -37,9 +38,10 @@ export function uploadUrl(address: BlobAddress, mime: string) {
   }), { expiresIn: 300, signableHeaders: new Set(['content-type', 'if-none-match']) });
 }
 
-export function downloadUrl(address: BlobAddress, mime: string, inline = false) {
+export function downloadUrl(address: BlobAddress, mime: string, inline = false, filename?:string) {
+  if(filename&&!/^[A-Za-z0-9._-]+$/.test(filename))throw new Error('Invalid download filename.');
   return getSignedUrl(storageClient(address.provider), new GetObjectCommand({
-    Bucket: address.bucket, Key: address.key, ResponseContentType: mime, ResponseContentDisposition: inline ? 'inline' : 'attachment',
+    Bucket: address.bucket, Key: address.key, ResponseContentType: mime, ResponseContentDisposition: inline ? 'inline' : filename?'attachment; filename="'+filename+'"':'attachment',
     ResponseCacheControl: 'private, no-store',
   }), { expiresIn: inline ? 300 : 60 });
 }
@@ -76,6 +78,10 @@ export async function sealBlob(address: BlobAddress, mime: string, content: Buff
   }), { abortSignal: AbortSignal.timeout(content.length > maxUploadBytes ? 60000 : 10000) });
 }
 
+export async function uploadReleaseArtifact(address:BlobAddress,file:string,size:number,sha256:string,mime:string){
+ try {await storageClient(address.provider).send(new PutObjectCommand({Bucket:address.bucket,Key:address.key,Body:createReadStream(file),ContentLength:size,ContentType:mime,Metadata:{sha256},IfNoneMatch:'*',CacheControl:'private, no-store'}),{abortSignal:AbortSignal.timeout(300000)});}
+ catch(error){if((error as {$metadata?:{httpStatusCode?:number}}).$metadata?.httpStatusCode!==412)throw error;if(!(await sealedBlobMatches(address,size,sha256)))throw new Error('A different artifact already exists at this release key.');}
+}
 export async function removeBlob(address: BlobAddress) {
   await storageClient(address.provider).send(new DeleteObjectCommand({ Bucket: address.bucket, Key: address.key }), {
     abortSignal: AbortSignal.timeout(8000),

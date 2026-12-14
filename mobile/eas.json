@@ -9,14 +9,20 @@
       "distribution": "internal",
       "env": {
         "APP_DISTRIBUTION": "store"
-      }
+      },
+      "environment": "development",
+      "channel": "store",
+      "node": "24.13.0"
     },
     "store": {
       "distribution": "store",
       "autoIncrement": true,
       "env": {
         "APP_DISTRIBUTION": "store"
-      }
+      },
+      "environment": "production",
+      "channel": "store",
+      "node": "24.13.0"
     },
     "direct": {
       "distribution": "internal",
@@ -26,7 +32,10 @@
       },
       "android": {
         "buildType": "apk"
-      }
+      },
+      "environment": "preview",
+      "channel": "direct",
+      "node": "24.13.0"
     },
     "preview": {
       "distribution": "internal",
@@ -36,14 +45,20 @@
       },
       "android": {
         "buildType": "apk"
-      }
+      },
+      "environment": "preview",
+      "channel": "direct",
+      "node": "24.13.0"
     },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
       "env": {
         "APP_DISTRIBUTION": "store"
-      }
+      },
+      "environment": "production",
+      "channel": "store",
+      "node": "24.13.0"
     }
   },
   "submit": {

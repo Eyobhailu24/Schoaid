@@ -1,0 +1,34 @@
+name: Compatible mobile update
+on:
+  workflow_dispatch:
+    inputs:
+      distribution:
+        type: choice
+        options: [direct, store]
+        required: true
+      message:
+        description: Update notes
+        default: Schoaid app fixes
+        required: true
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      APP_DISTRIBUTION: ${{ inputs.distribution }}
+      UPDATE_MESSAGE: ${{ inputs.message }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run release:update -- --distribution "$APP_DISTRIBUTION" --message "$UPDATE_MESSAGE"

@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { Languages,ArrowUpRight } from 'lucide-react';
 import { useAccount } from '@/features/account/hooks/use-account';
 import { messages,type Locale } from '@/i18n/messages';
+import { downloadMessages } from '@/i18n/downloads';
 import { portal } from '@/i18n/portal';
 import { AccountMenu } from './account-menu';
 import { Button } from './ui/button';
@@ -17,6 +18,7 @@ export function SiteHeader({locale}:{locale:Locale}) {
  const links=[
   {href:`/${locale}#scholarships`,text:m.discover},{href:`/${locale}/guides`,text:p.guides},
   {href:`/${locale}/help`,text:p.help},{href:`/${locale}/pricing`,text:p.premium},
+  {href:`/${locale}/download`,text:downloadMessages[locale].nav},
   ...(account.data&&!account.data.staff?[{href:`/${locale}/dashboard`,text:p.mySpace}]:[]),
   ...(account.data?.staff?[{href:`/${locale}/admin`,text:m.admin}]:[]),
  ];

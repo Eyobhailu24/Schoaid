@@ -16,7 +16,13 @@ export default function configure({ config }: ConfigContext): ExpoConfig {
     ...config,
     name: 'Schoaid',
     slug: 'e-scholar',
-    runtimeVersion: '1.0.0-' + distribution,
+    runtimeVersion: { policy: 'fingerprint' },
+    updates: {
+      ...config.updates,
+      url: 'https://u.expo.dev/' + config.extra?.eas?.projectId,
+      checkAutomatically: 'ON_LOAD',
+      fallbackToCacheTimeout: 0,
+    },
     extra: { ...config.extra, distribution },
     plugins: (config.plugins ?? []).filter(
       (plugin) =>
